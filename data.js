@@ -7,7 +7,7 @@
 const MY_REFERRAL_LINKS = {
   // To do, most-used tools first (see affiliates/TRACKER.md). Remove the leading // and paste your link.
   // capcut: "",   // CapCut · 16 guides · Up to 35% recurring commission · http://app.impact.com/campaign-campaign-info-v2/CapCut-Affiliate-Program.brand
-  // higgsfield: "",   // Higgsfield · 13 guides · Up to 25% of the plan price for up to 12 months; tiered by lifetime re · https://higgsfield.ai/affiliate
+  higgsfield: "https://higgsfield.ai?fpr=leonardo-bdbaba",
   // elevenlabs: "",   // ElevenLabs · 11 guides · up to 22% commission over 12 months from qualifying subscriptions · https://elevenlabs.io/app/home?affiliate=true
   // kit: "",   // Kit · 8 guides · 50% commission on each referral's first 12 months; plus 10% recurring  · https://dash.partnerstack.com/application?company=kit&group=kitaffiliates
   // metricool: "",   // Metricool · 7 guides · 25% of subscriptions up to $100 per user (Associate tier); 50% up to $ · https://app.metricool.com/affiliation
