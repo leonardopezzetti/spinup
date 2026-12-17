@@ -110,6 +110,20 @@ body{min-height:100svh}
 .upg span{font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;background:#111;color:#fff;white-space:nowrap}
 .cta .lk{transition:transform .4s cubic-bezier(.34,1.6,.5,1)}
 .cta:hover .lk{transform:translateY(-1px) rotate(-10deg)}
+/* discount code: a quiet link that opens into a field */
+.pcode{margin:2px 0 16px;font-size:15px}
+.pcode[hidden],.pcode form[hidden],.popen[hidden],.pon[hidden]{display:none}
+.popen{font-size:14px;font-weight:600;padding:8px 0;color:var(--mute);text-decoration:underline;text-underline-offset:3px}
+.popen:hover{color:var(--ink)}
+.pcode form{display:flex;gap:8px;animation:rise .4s var(--ease) both}
+.pcode input{flex:1;min-width:0;height:46px;padding:0 16px;border:0;border-radius:14px;background:rgba(0,0,0,.06);font:600 16px var(--font);letter-spacing:.04em;text-transform:uppercase;color:var(--ink)}
+.pcode input::placeholder{font-weight:400;letter-spacing:0;text-transform:none;color:var(--mute)}
+.pcode form button{height:46px;padding:0 18px;border-radius:14px;background:#111;color:#fff;font-size:15px;font-weight:600}
+.pcode form button:disabled{opacity:.5}
+.pon{display:flex;align-items:center;gap:10px;padding:10px 10px 10px 14px;border-radius:14px;background:color-mix(in srgb,var(--c) 10%,#fff);animation:rise .4s var(--ease) both}
+.pon b{font-weight:600;letter-spacing:.03em;overflow-wrap:anywhere}.pon span{margin-left:auto;font-weight:600;white-space:nowrap}
+.pon button{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.07)}
+.pmsg{margin:8px 0 0;max-width:none;font-size:14px;color:#c4002b}.pmsg:empty{display:none}
 .trust{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin-top:14px;font-size:12.5px;color:var(--mute)}
 .faq{grid-column:1/-1;max-width:720px;margin-top:8px;background:#fff;border-radius:22px;box-shadow:0 0 0 1px var(--line);padding:4px 20px}
 .faq details+details{border-top:1px solid var(--line)}
@@ -140,6 +154,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .wal.card{background:rgba(0,0,0,.06)}
 .wal svg{flex:none}
 .or{display:flex;align-items:center;gap:12px;margin:16px 0;font-size:13px;color:var(--mute)}
+.or[hidden]{display:none}
 .or::before,.or::after{content:"";flex:1;height:1px;background:rgba(0,0,0,.12)}
 .demo{display:block;margin-top:14px;text-align:center;font-size:12px;color:var(--mute)}
 .demo b{font-weight:600;color:var(--ink)}
@@ -213,7 +228,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
   const qs = new URLSearchParams(location.search), slug = qs.get("b");
   const b = B.find(x => slugOf(x[0]) === slug) || null, co = $("#co"), all = B.length;
   const price = typeof pricing === "function" ? pricing() : { single: 9, bundle: 49, launch: false, regular: {} };
-  const save = all * price.single - price.bundle, more = price.bundle - price.single;
+  const save = all * price.single - price.bundle;
   let plan = qs.get("plan") === "bundle" || !b ? "bundle" : "single";
   const level = b ? LV[b[2]] : LV[1];
   document.body.style.setProperty("--c", level[1]);
@@ -242,7 +257,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
       <button role="radio" data-plan="single"${b ? "" : " hidden"}><b>This guide</b><small>$${price.single} · one-time</small></button>
       <button role="radio" data-plan="bundle"><em>Best value</em><b>All ${all} guides</b><small>$${price.bundle} · one-time</small></button>
     </div>
-    <button class="upg" id="upg" hidden><b>Add the other ${all - 1} guides for $${more} more</b><small>Bought one by one they would be $${(all - 1) * price.single}.</small><span>Switch to all ${all}</span></button>
+    <button class="upg" id="upg" hidden><b>Add the other ${all - 1} guides for <span id="more" style="all:unset"></span> more</b><small>Bought one by one they would be $${(all - 1) * price.single}.</small><span>Switch to all ${all}</span></button>
     <ul class="gets" id="gets"></ul>
     <div class="all" aria-hidden="true"><div>${pills(rowA)}${pills(rowA)}</div><div>${pills(rowB)}${pills(rowB)}</div></div>
   </div>
@@ -252,6 +267,12 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     <div class="line"><span>Access</span><span>Lifetime, with updates</span></div>
     <div class="line" id="lSave" hidden><span>You save</span><span>$${save} vs one by one</span></div>
     ${price.launch ? `<div class="line"><span>Launch price ends in</span><span data-countdown style="font-weight:600;font-variant-numeric:tabular-nums"></span></div>` : ""}
+    <div class="pcode" id="pcode">
+      <button class="popen" id="popen" type="button">Add a discount code</button>
+      <form id="pform" hidden><input id="pin" name="discount" maxlength="40" placeholder="Discount code" aria-label="Discount code" autocomplete="off" autocapitalize="characters" spellcheck="false"><button>Apply</button></form>
+      <div class="pon" id="pon" hidden><b id="pname"></b><span id="poff"></span><button type="button" id="prem" aria-label="Remove the code"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
+      <p class="pmsg" id="pmsg" role="status"></p>
+    </div>
     <div class="total"><span>Total today</span><b><s id="was"></s><span id="tot">$${price[plan]}</span></b></div>
     <button class="cta" id="go">${lock}<span>Continue to secure payment</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
     <p id="soon" hidden style="margin:12px auto 0;max-width:none;text-align:center;font-size:14px;color:#6e6e73">Purchases are not open yet. You cannot be charged.</p>
@@ -260,6 +281,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
   <div class="faq rise" style="--i:4">
     <details><summary>Is this a subscription?</summary><p>No. You pay once and keep access, including later updates.</p></details>
     <details><summary>What happens when I press continue?</summary><p>You pay on Stripe’s secure page. Right after, you come back here with your guide open. It is also saved under your email, so you can sign in from any device.</p></details>
+    <details><summary>I have a discount code</summary><p>Add it above the total before you pay. One code per purchase. It cannot be added after the payment.</p></details>
     <details><summary>I already paid. How do I get back in?</summary><p><a href="account.html">Sign in</a> with the email you used to pay. Your guides are there.</p></details>
     <details><summary>Can I start with one guide and get the rest later?</summary><p>Yes. The bundle stays available at $${price.bundle}.</p></details>
   </div>`;
@@ -270,12 +292,20 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
   // no link when it was made for another price: the buyer must never see one price here and another on Stripe
   const ready = () => ACCOUNT.on && C.mode !== "off" && (C.mode !== "live" || sellerReady()) && C.price[plan] === price[plan] && /^https:/.test((plan === "bundle" ? C.bundle : C.guides[slug]) || "") ? (plan === "bundle" ? C.bundle : C.guides[slug]) : "";
 
+  /* discount code. The server reads it from Stripe (access function); Stripe checks it again on its page.
+     promo = { code, percent, amount, min, only }, amounts in cents */
+  let promo = null;
+  const usd = n => "$" + (Number.isInteger(n) ? n : n.toFixed(2));
+  const fits = p => promo && price[p] * 100 >= promo.min && (!promo.only || promo.only.includes(p === "bundle" ? "all" : slug));
+  const off = p => fits(p) ? Math.min(price[p] * 100, promo.amount || Math.round(price[p] * promo.percent)) / 100 : 0;
+  const due = p => Math.round((price[p] - off(p)) * 100) / 100;
+
   // number ticker for the total
   let shown = price[plan], raf;
   const tick = to => {
     cancelAnimationFrame(raf); const from = shown, t0 = performance.now(), el = $("#tot");
-    if (matchMedia("(prefers-reduced-motion:reduce)").matches) { shown = to; el.textContent = "$" + to; return; }
-    const step = t => { const k = Math.min(1, (t - t0) / 550), e = 1 - Math.pow(1 - k, 3); shown = Math.round(from + (to - from) * e); el.textContent = "$" + shown; if (k < 1) raf = requestAnimationFrame(step); };
+    if (matchMedia("(prefers-reduced-motion:reduce)").matches) { shown = to; el.textContent = usd(to); return; }
+    const step = t => { const k = Math.min(1, (t - t0) / 550), e = 1 - Math.pow(1 - k, 3); shown = k < 1 ? Math.round(from + (to - from) * e) : to; el.textContent = usd(shown); if (k < 1) raf = requestAnimationFrame(step); };
     raf = requestAnimationFrame(step);
   };
   const bought = () => plan === "single" ? owned(b[0]) : B.every(x => owned(x[0]));
@@ -285,17 +315,34 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     $("#ttl").textContent = plan === "single" ? "Unlock " + b[0] : "Unlock all " + all + " guides";
     $("#sub").textContent = plan === "single" ? "Everything you need to take this one from idea to first revenue." : "Every business on the wheel, so the next spin is already paid for.";
     $("#lPlan").textContent = plan === "single" ? b[0] : "All " + all + " guides";
-    $("#upg").hidden = !(plan === "single" && more > 0); $("#lSave").hidden = !(plan === "bundle" && save > 0);
-    $("#was").textContent = price.launch && price.regular[plan] > price[plan] ? "$" + price.regular[plan] : "";
+    $("#upg").hidden = !(plan === "single" && due("bundle") > due("single")); $("#more").textContent = usd(Math.round((due("bundle") - due("single")) * 100) / 100); $("#lSave").hidden = !(plan === "bundle" && save > 0);
+    $("#was").textContent = price.launch && price.regular[plan] > price[plan] ? "$" + price.regular[plan] : off(plan) ? usd(price[plan]) : "";
+    $("#pcode").hidden = !ready() || bought(); $("#pon").hidden = !promo; $("#popen").hidden = !!promo || !$("#pform").hidden;
+    if (promo) { $("#pname").textContent = promo.code; $("#poff").textContent = off(plan) ? "−" + usd(off(plan)) : "Not applied"; $("#pmsg").textContent = off(plan) ? "" : promo.only && !promo.only.includes(plan === "bundle" ? "all" : slug) ? "This code does not work on this choice." : "This code needs an order of at least " + usd(promo.min / 100) + "."; }
     $("#go span").textContent = bought() ? "You own this. Open it" : ready() ? "Continue to secure payment" : b ? "Opening soon. Read step 1 free" : "Opening soon. Spin the wheel";
     $("#soon").hidden = bought() || !!ready();
     $("#gets").innerHTML = gets[plan].map((g, j) => `<li style="--j:${j}">${esc(g)}</li>`).join("");
-    if (!first) { tick(price[plan]); qs.set("plan", plan); history.replaceState(null, "", "?" + qs); }
+    if (!first) { tick(due(plan)); qs.set("plan", plan); history.replaceState(null, "", "?" + qs); }
   };
   $$("#sw button").forEach(x => x.onclick = () => { if (plan !== x.dataset.plan) { plan = x.dataset.plan; render(); } });
   $("#sw").onkeydown = e => { if (b && (e.key === "ArrowLeft" || e.key === "ArrowRight")) { plan = plan === "single" ? "bundle" : "single"; render(); $('#sw button[data-plan="' + plan + '"]').focus(); } };
+  const applyCode = async code => {
+    const btn = $("#pform button"), msg = t => $("#pmsg").textContent = t; msg(""); code = code.trim();
+    if (!code) return; btn.disabled = true; btn.textContent = "Checking…";
+    try {
+      const r = /^[a-z0-9]{3,40}$/i.test(code) ? await ACCOUNT.promo(code) : null;
+      if (r) { promo = r; $("#pform").hidden = true; qs.set("code", r.code); render(); }
+      else { msg("This code does not exist or has ended."); $("#pin").select(); }
+    } catch (e) { msg(e.code === "offline" ? "No connection. Check it and try again." : "We could not check the code. Try again in a moment."); }
+    btn.disabled = false; btn.textContent = "Apply";
+  };
+  const showForm = () => { $("#pform").hidden = false; $("#popen").hidden = true; };
+  $("#popen").onclick = () => { showForm(); $("#pin").focus(); };
+  $("#pform").onsubmit = e => { e.preventDefault(); applyCode($("#pin").value); };
+  $("#prem").onclick = () => { promo = null; qs.delete("code"); $("#pmsg").textContent = ""; $("#pin").value = ""; render(); $("#popen").focus(); };
   $("#upg").onclick = () => { plan = "bundle"; render(); };
   render(true);
+  if (qs.get("code") && ready() && !bought()) { showForm(); $("#pin").value = qs.get("code"); applyCode(qs.get("code")); }   // shared link with the discount already in it
   if (price.launch) { const run = () => { const t = countdown(price.ends); if (!t) return location.reload(); $$("[data-countdown]").forEach(e => e.textContent = t); }; run(); setInterval(run, 1000); }
 
   // tilt + spotlight on the order card (pointer devices only)
@@ -312,11 +359,16 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
   /* ---------- step 2: payment sheet ---------- */
   const pay = $("#pay"), cc = $("#cc"), reduce = matchMedia("(prefers-reduced-motion:reduce)").matches;
   // signed in: tell Stripe which account is buying, so the guide lands there even if another email is used to pay
-  const link = () => { const u = ready(), m = ACCOUNT.me(); return u && m ? u + (u.includes("?") ? "&" : "?") + "client_reference_id=" + encodeURIComponent(m.id) : u; };
+  const link = () => {
+    const u = ready(), m = ACCOUNT.me(); if (!u) return u;
+    const to = new URL(u); if (m) to.searchParams.set("client_reference_id", m.id); if (off(plan)) to.searchParams.set("prefilled_promo_code", promo.code); return to.href;
+  };
   const openPay = () => {
     const u = link();
-    $("#pPlan").textContent = plan === "single" ? b[0] : "All " + all + " guides"; $("#pTot").textContent = "$" + price[plan];
-    $("#demo").innerHTML = u ? (C.mode === "test" ? "<b>Test mode</b> · no real payment is taken" : "You pay on Stripe’s secure page, then come straight back to your guide.") : "<b>Payments are not open yet.</b> Please come back soon.";
+    $("#pPlan").textContent = plan === "single" ? b[0] : "All " + all + " guides"; $("#pTot").textContent = usd(due(plan));
+    const free = !!u && due(plan) === 0; $(".or", pay).hidden = free; $("#wApple").hidden = free || !window.ApplePaySession; $("#wGoogle").hidden = free || !!window.ApplePaySession;
+    const cb = $(".wal.card", pay); cb.dataset.t ??= cb.innerHTML; cb.innerHTML = free ? "Get it free" : cb.dataset.t;
+    $("#demo").innerHTML = u ? (C.mode === "test" ? "<b>Test mode</b> · no real payment is taken" : free ? "Your code covers everything. Stripe only asks for your email, then you come straight back to your guide." : "You pay on Stripe’s secure page, then come straight back to your guide.") : "<b>Payments are not open yet.</b> Please come back soon.";
     $$("[data-go]", pay).forEach(x => x.disabled = !u);
     cc.style.setProperty("--lvl", "8%"); setTimeout(() => cc.style.setProperty("--lvl", plan === "bundle" ? "88%" : "46%"), 250);
     pay.classList.add("on"); pay.setAttribute("aria-hidden", "false"); document.body.style.overflow = "hidden";
@@ -327,8 +379,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
   $("#go").onclick = () => bought() ? location.href = plan === "single" ? guideHref(b[0], "./") : "account.html" : ready() ? openPay() : location.href = b ? guideHref(b[0], "./") : "../business-wheel.html"; $("#px").onclick = closePay;
   pay.addEventListener("pointerdown", e => { if (e.target === pay) closePay(); });
   addEventListener("keydown", e => { if (e.key === "Escape" && pay.classList.contains("on")) closePay(); });
-  // Apple Pay only exists in Safari and on Apple devices: do not promise it elsewhere
-  if (window.ApplePaySession) { $("#wApple").hidden = false; $("#wGoogle").hidden = true; }
+  // Apple Pay only exists in Safari and on Apple devices: do not promise it elsewhere (set in openPay)
   $$("[data-go]", pay).forEach(x => x.onclick = () => { const u = link(); if (u) { x.textContent = "Opening Stripe…"; location.href = u; } });
   addEventListener("pageshow", e => { if (e.persisted) location.reload(); });   // back from Stripe: reset the buttons
   // tilt toward the pointer; the liquid leans the other way and settles

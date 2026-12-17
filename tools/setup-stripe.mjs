@@ -57,9 +57,9 @@ try {
     let l = mine.find(x => x.metadata.spinup === it.id && x.metadata.sig === sig && x.after_completion?.redirect?.url === back);
     if (!l) {
       const p = await stripe("POST", "prices", { currency: "usd", unit_amount: Math.round(it.amount * 100), tax_behavior: "inclusive", product_data: { name: it.name, tax_code: "txcd_20060358", metadata: { spinup: it.id } } });
-      l = await stripe("POST", "payment_links", { line_items: { 0: { price: p.id, quantity: 1 } }, after_completion: { type: "redirect", redirect: { url: back } }, metadata: { spinup: it.id, sig }, ...(managed ? { managed_payments: { enabled: true } } : {}) });
+      l = await stripe("POST", "payment_links", { line_items: { 0: { price: p.id, quantity: 1 } }, allow_promotion_codes: true, after_completion: { type: "redirect", redirect: { url: back } }, metadata: { spinup: it.id, sig }, ...(managed ? { managed_payments: { enabled: true } } : {}) });
       made++;
-    }
+    } else if (!l.allow_promotion_codes) await stripe("POST", "payment_links/" + l.id, { allow_promotion_codes: true });   // made before discount codes existed
     if (it.id === "all") links.bundle = l.url; else links.guides[it.id] = l.url;
     process.stdout.write(`\r${Object.keys(links.guides).length + (links.bundle ? 1 : 0)} of ${items.length} links ready`);
     it.link = l.id;

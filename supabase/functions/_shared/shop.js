@@ -1,7 +1,7 @@
 /* Spinup shop logic, shared by the two edge functions. Plain JS with everything passed in, so it also runs in the tests. */
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS", "Cache-Control": "no-store" };
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...CORS, "Content-Type": "application/json" } });
-const SESSION = /^cs_(test|live)_[A-Za-z0-9]{20,200}$/, UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i, SLUG = /^[a-z0-9-]{1,80}$/;
+const SESSION = /^cs_(test|live)_[A-Za-z0-9]{20,200}$/, UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i, SLUG = /^[a-z0-9-]{1,80}$/, PROMO = /^[a-z0-9]{3,40}$/i;
 
 export function createShop({ stripe, webhookSecret, live, db, getUser, cryptoProvider }) {
   /* Read a checkout session fresh from Stripe and store what it says now. Every event and the return page end up here,
@@ -20,6 +20,16 @@ export function createShop({ stripe, webhookSecret, live, db, getUser, cryptoPro
     return status;
   }
 
+  /* What is this discount code worth? Only to show the right total before the payment page: Stripe checks it again and has the last word.
+     Codes tied to one customer or to first orders are refused, because payment links cannot check them for guests. */
+  async function promo(code) {
+    const c = PROMO.test(code) && (await stripe.promotionCodes.list({ code, active: true, limit: 1, expand: ["data.promotion.coupon.applies_to"] })).data[0], k = c && c.promotion?.coupon;
+    if (!k || !k.valid || c.customer || c.customer_account || c.restrictions?.first_time_transaction || (k.amount_off && k.currency !== "usd") || !(k.percent_off || k.amount_off)) return null;
+    const ids = k.applies_to?.products, min = c.restrictions?.minimum_amount_currency === "usd" ? c.restrictions.minimum_amount : 0;
+    const only = ids?.length ? (await Promise.all(ids.slice(0, 100).map(id => stripe.products.retrieve(id)))).map(p => p.metadata?.spinup).filter(Boolean) : null;
+    return { code: c.code.toUpperCase(), percent: k.percent_off || 0, amount: k.amount_off || 0, min: min || 0, only };   // amounts in cents; only = the products it works on, null = all
+  }
+
   return {
     /* called by Stripe */
     async webhook(req) {
@@ -35,12 +45,13 @@ export function createShop({ stripe, webhookSecret, live, db, getUser, cryptoPro
       } catch (err) { console.error(e.type, e.id, err?.message); return json({ error: "retry" }, 500); }   // Stripe sends it again later
     },
 
-    /* called by the site. Body: { slug?, sessions?: [ids paid in this browser], claim?: id just returned from Stripe }
+    /* called by the site. Body: { promo: code } -> { promo: {…} | null }, or { slug?, sessions?: [ids paid in this browser], claim?: id just returned from Stripe }
        Answer: { email, products, key? (opens that one guide), claimed?: { status, product, email } } */
     async access(req) {
       if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
       if (req.method !== "POST") return json({ error: "method" }, 405);
       const q = await req.json().catch(() => null); if (!q || typeof q !== "object") return json({ error: "request" }, 400);
+      if (typeof q.promo === "string") { try { return json({ promo: await promo(q.promo.trim()) }); } catch (err) { console.error("promo", err?.message); return json({ error: "server" }, 500); } }
       const ok = x => typeof x === "string" && SESSION.test(x);
       const sessions = (Array.isArray(q.sessions) ? q.sessions : []).filter(ok).slice(0, 10), claim = ok(q.claim) ? q.claim : null;
       try {

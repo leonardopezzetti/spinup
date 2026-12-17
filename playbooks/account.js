@@ -50,6 +50,8 @@ const ACCOUNT = (() => {
     async signOut() { const a = me(); forget(); set("spinup-guest", null); if (a) post("/auth/v1/logout?scope=local", {}, a.at).catch(() => {}); },
     /* just back from Stripe */
     async claim(id) { const r = await ask({ claim: id }); if (r.claimed && r.claimed.status === "paid") set("spinup-guest", [...guests().filter(g => g.id !== id), { id, t: Date.now() }]); return r; },
+    /* a discount code: { code, percent, amount, min, only } or null when it does not exist or has ended */
+    async promo(code) { const r = await post("/functions/v1/access", { promo: code }); if (!("promo" in r)) throw fail("server"); return r.promo; },
     /* full content of one guide, or null when it was not bought. Throws when offline. */
     async open(slug) {
       if (!on || (!me() && !guests().length)) return null;

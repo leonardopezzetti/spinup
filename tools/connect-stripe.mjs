@@ -3,7 +3,7 @@
      1. creates the Stripe webhook (or replaces the one this tool made before)  2. stores the key and the webhook secret in Supabase
      3. runs tools/setup-stripe.mjs with the same key
    Usage:  node tools/connect-stripe.mjs [--site http://localhost:4321]     (run in a terminal, after "npx supabase login" and "npx supabase link")
-   Key: restricted (rk_…), with write on Webhook Endpoints, Products, Prices, Payment Links and read on Checkout Sessions, PaymentIntents, Charges.
+   Key: restricted (rk_…), with write on Webhook Endpoints, Products, Prices, Payment Links and read on Checkout Sessions, PaymentIntents, Charges, Coupons, Promotion Codes.
    In the sandbox the standard test key (sk_test_…) is fine too. The key is hidden while typing and is never printed. */
 import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import vm from "node:vm"; import { spawnSync } from "node:child_process";
 
