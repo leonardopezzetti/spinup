@@ -44,5 +44,5 @@ Keep the answers true: programs check the site, and a wrong traffic number is th
 
 - Use one business email for every program, and the same payout details.
 - Each platform will ask for tax and payout information. Enter those yourself.
-- When a program approves you, copy your link and paste it into `MY_REFERRAL_LINKS` in `data.js` (remove the `//` on that tool's line).
+- When a program approves you, copy your link and paste it into `MY_REFERRAL_LINKS` in `data.js` (remove the `//` on that tool's line). For PartnerStack programs, `node tools/connect-partnerstack.mjs` does it for you: it asks for your Partner API key (never saved) and adds the links of every approved program.
 - Read each program's rules on paid ads and brand keywords before running any ad.
