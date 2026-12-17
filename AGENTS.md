@@ -18,6 +18,9 @@ Wheel, guides, layouts (Classic, Bento), Supabase database with guide keys and b
 ## Hosting
 Main address: https://spinup.itsaconceptofmindset.workers.dev/ (Cloudflare Worker `spinup`, static files only): `wrangler.jsonc` builds and publishes `dist/` on each push to `main`; `worker.js` reads the database every four hours so the free Supabase project is not paused. GitHub Pages is still on as a copy: turn it off before sales open, its rules do not allow selling. Cloudflare drops `.html` from addresses.
 
+## Owner sign-in
+The owner signs in on the account page with "Owner sign-in" (email and password). The flag `spinup_owner` in the user's `app_metadata` makes the `access` function accept only the password for that user; everybody else can use only the emailed code or link. Never write the owner's email or password in this repository.
+
 ## Do not
 - Push to `main` without the owner's yes: a push publishes the site.
 - Commit or paste anything from `private/` (paid text in clear, keys) or any `sk_`, `rk_`, `whsec_` or `sb_secret_` key. If you work from GitHub you do not have `private/`: do not run `build-locked.mjs`.

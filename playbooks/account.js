@@ -38,6 +38,8 @@ const ACCOUNT = (() => {
     on, me, ask,
     sendCode: email => post("/auth/v1/otp?redirect_to=" + encodeURIComponent(location.origin + location.pathname), { email, create_user: true }),
     verify: async (email, code) => keep(await post("/auth/v1/verify", { type: "email", email, token: code })),
+    /* the owner only: the server refuses password sign-ins of anybody else */
+    password: async (email, password) => keep(await post("/auth/v1/token?grant_type=password", { email, password })),
     /* back from the link in the email: the sign-in is in the address after # . Returns "ok", an error text, or null */
     fromLink() {
       const h = new URLSearchParams(location.hash.slice(1)); if (!h.has("access_token") && !h.has("error")) return null;

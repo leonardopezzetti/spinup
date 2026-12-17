@@ -65,14 +65,17 @@ export function createShop({ stripe, webhookSecret, live, db, getUser, cryptoPro
 }
 
 /* ---- wiring to Supabase ---- */
-/* the signed-in person, or null. Only sign-ins that prove the email (code or link) count, never a password. */
+/* the signed-in person, or null. Customers: only sign-ins that prove the email (code or link) count, never a password.
+   The owner (app_metadata.spinup_owner, which only the database can set) is the opposite: only the password counts, never an email link. */
 export const userReader = (url, key, fetcher = fetch) => async token => {
   const r = await fetcher(url + "/auth/v1/user", { headers: { apikey: key, Authorization: "Bearer " + token } });
   if (r.status === 401 || r.status === 403) return null;
   if (!r.ok) throw new Error("auth " + r.status);
   const u = await r.json(); let amr = [];
   try { amr = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).amr || []; } catch (_) { return null; }
-  if (!u.email || !u.email_confirmed_at || !amr.length || amr.some(a => a.method === "password" || a.method === "anonymous")) return null;
+  if (!u.email || !u.email_confirmed_at || !amr.length || amr.some(a => a.method === "anonymous")) return null;
+  const password = amr.some(a => a.method === "password");
+  if (password !== (u.app_metadata?.spinup_owner === true)) return null;
   return { id: u.id, email: u.email.toLowerCase() };
 };
 export const dbCaller = (url, key, fetcher = fetch) => async (fn, args) => {

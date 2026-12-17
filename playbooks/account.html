@@ -89,8 +89,14 @@ form input:focus{outline:0;box-shadow:inset 0 0 0 2px var(--c)}
   const progress = b => { let s = {}; try { s = JSON.parse(localStorage.getItem("spinup-pb-" + slugOf(b[0]))) || {}; } catch (e) {} return { n: Object.keys(s).filter(k => k !== "t" && s[k]).length, t: s.t || 0 }; };
 
   function askEmail(email = "", note) {
-    draw("me", "Sign in to Spinup", "We email you a code. No password to remember.", `<form><label>Email<input id="mail" type="email" name="email" autocomplete="email" inputmode="email" placeholder="you@example.com" value="${esc(email)}" required></label><button class="cta"><span>Send me a code</span></button></form>`);
+    draw("me", "Sign in to Spinup", "We email you a code. No password to remember.", `<form><label>Email<input id="mail" type="email" name="email" autocomplete="email" inputmode="email" placeholder="you@example.com" value="${esc(email)}" required></label><button class="cta"><span>Send me a code</span></button></form><div class="row2"><button class="btn ghost" id="own">Owner sign-in</button></div>`);
+    $("#own").onclick = () => askOwner();
     err(note); submit(async () => { const m = $("#mail").value.trim().toLowerCase(); await ACCOUNT.sendCode(m); askCode(m); });
+  }
+  function askOwner() {
+    draw("me", "Owner sign-in", "For the owner of Spinup. Customers use the email code.", `<form><label>Email<input id="mail" type="email" name="email" autocomplete="username" inputmode="email" required></label><label>Password<input id="pw" type="password" name="password" autocomplete="current-password" required></label><button class="cta"><span>Sign in</span></button></form><div class="row2"><button class="btn ghost" id="cust">Back to email code</button></div>`);
+    $("#cust").onclick = () => askEmail();
+    submit(async () => { try { await ACCOUNT.password($("#mail").value.trim().toLowerCase(), $("#pw").value); } catch (e) { if (e.code === "refused" || e.code === "signin") return err("Wrong email or password."); throw e; } await home(); });
   }
   function askCode(m) {
     draw("mail", "Check your email", "We sent a message to " + m + ". Enter the code, or open the link in it.", `<form><label>Code<input id="code" name="code" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9 ]{6,12}" maxlength="12" required></label><button class="cta"><span>Sign in</span></button></form><div class="row2"><button class="btn ghost" id="again">Use another email</button></div>`);
