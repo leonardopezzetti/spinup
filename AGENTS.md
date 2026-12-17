@@ -16,7 +16,7 @@ Wheel, guides, layouts (Classic, Bento), Supabase database with guide keys and b
 7. Nice to have: review of the AI-written guide texts, a wider check on phones.
 
 ## Hosting
-Main address: https://spinup.itsaconceptofmindset.workers.dev/ (Cloudflare Worker `spinup`, static files only): `wrangler.jsonc` builds and publishes `dist/` on each push to `main`; `worker.js` reads the database every four hours so the free Supabase project is not paused. GitHub Pages is still on as a copy: turn it off before sales open, its rules do not allow selling. Cloudflare drops `.html` from addresses.
+Main address: https://spinup.quest/ (domain bought on Namecheap on 2026-12-17, DNS on Cloudflare, expires 2027-12-17 with auto-renew OFF: renew by hand). Served by the Cloudflare Worker `spinup`; `worker.js` moves the old https://spinup.itsaconceptofmindset.workers.dev and www. addresses to it with a 301: `wrangler.jsonc` builds and publishes `dist/` on each push to `main`; `worker.js` reads the database every four hours so the free Supabase project is not paused. GitHub Pages is still on as a copy: turn it off before sales open, its rules do not allow selling. Cloudflare drops `.html` from addresses.
 
 ## Owner sign-in
 The owner signs in on the account page with "Owner sign-in" (email and password). The flag `spinup_owner` in the user's `app_metadata` makes the `access` function accept only the password for that user; everybody else can use only the emailed code or link. Never write the owner's email or password in this repository.
