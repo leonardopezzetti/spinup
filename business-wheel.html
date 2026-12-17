@@ -309,7 +309,7 @@ const RM=matchMedia("(prefers-reduced-motion:reduce)").matches;
 const href=k=>MY_REFERRAL_LINKS[k]||("https://"+T[k][1]);
 const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const hue=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return h};
-const logo=(k,i=0)=>`<span class="lg" style="--h:${hue(k)};--k:${i}">${T[k][0][0]}<img alt="" loading="lazy" src="https://www.google.com/s2/favicons?domain=${T[k][1]}&sz=64" onerror="this.remove()"></span>`;
+const logo=(k,i=0)=>`<span class="lg" style="--h:${hue(k)};--k:${i}">${T[k][0][0]}<img alt="" loading="lazy" src="${iconOf(T[k][1])}" onerror="this.remove()"></span>`;
 // deterministic shuffle so difficulty colours are mixed around the wheel
 (()=>{let s=20261127;const r=()=>(s=(s*1664525+1013904223)>>>0)/4294967296;for(let i=B.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[B[i],B[j]]=[B[j],B[i]]}})();
 const N=B.length, SEG=Math.PI*2/N, HALF=Math.PI/2;

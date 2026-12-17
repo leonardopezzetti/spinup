@@ -68,6 +68,14 @@
     $(".gated").before(s);
   }
 
+  /* ---- real logos on the tool boxes; the letter stays when a logo does not load ---- */
+  if (typeof T !== "undefined") $$(".toolbox .lg").forEach(l => {
+    const box = l.closest(".toolbox"), t = Object.values(T).find(x => x[0] === ($("b", box) || {}).textContent);
+    let d = t && t[1]; if (box.closest("#sponsor")) try { d = l.textContent === "▶" ? "" : new URL(box.href).hostname; } catch (e) {}
+    if (!d) return;
+    const i = new Image(); i.alt = ""; i.onload = () => { if (i.naturalWidth > 16) { l.classList.add("logo"); l.append(i); } }; i.src = iconOf(d, 128);
+  });
+
   /* ---- unlock pop-up (.gate-card): the only pricing UI, built here so every guide gets the same offer ---- */
   (() => {
     const card = $(".gate-card"), gated = $(".gated"); if (!card || !gated) return;

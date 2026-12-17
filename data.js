@@ -354,6 +354,8 @@ let B=[
 ];
 
 /* ---------- helpers shared by the wheel page and the guide pages ---------- */
+// logo of a website (Google's icon service). KDP's own icon is only 16 px, so it borrows Amazon's
+const iconOf=(domain,size=64)=>"https://www.google.com/s2/favicons?domain="+(domain==="kdp.amazon.com"?"amazon.com":domain)+"&sz="+size;
 const slugOf=n=>n.toLowerCase().replace(/&/g,"and").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 // link to the detailed guide of a business: hand-written playbook if it exists, else the generated guide
 const guideHref=(name,base="playbooks/")=>PLAYBOOKS[name]?PLAYBOOKS[name].replace(/^playbooks\//,base):base+"guide.html?b="+slugOf(name);
