@@ -4,3 +4,4 @@ spinup-site.zip
 .impeccable/hook.cache.json
 private/
 supabase/.temp/
+.wrangler/

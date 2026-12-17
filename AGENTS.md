@@ -11,12 +11,12 @@ Wheel, guides, layouts (Classic, Bento), Supabase database with guide keys and b
 2. Sign-in with a real emailed code was never tried.
 3. Supabase sign-in settings: site address, redirect addresses, email template, email sender (`supabase/SETUP.md` step 5).
 4. Only the owner can: sign in to Supabase and Stripe, finish Stripe activation, fill `SELLER` in `data.js`, buy a domain, connect an email sender, have `playbooks/legal.html` checked, decide when to open sales (`open: true` in `playbooks/account-config.js`, then live links from `tools/connect-stripe.mjs`).
-5. Three guides (Vibe-Coded Micro-SaaS, Chrome Extension Biz, Framer Template Store) still recommend Lemon Squeezy, which closed sign-ups and shuts down on 2027-03-31: replace it in `data.js` and `private/guide-content.js`.
+5. Done on 2026-12-17: Lemon Squeezy (closing) replaced by Stripe or Gumroad in three guides.
 6. Referral links: 63 of 76 tools have a program, none joined yet (`private/referral-kit.md`, `affiliates/TRACKER.md`). Marketing plan: `private/marketing.md`. Both exist only on the owner's Mac.
 7. Nice to have: review of the AI-written guide texts, a wider check on phones.
 
 ## Hosting
-Moving to Cloudflare (Worker `spinup`, static files only): `wrangler.jsonc` builds and publishes `dist/` on each push to `main`. GitHub Pages stays on until the new address works; its rules do not allow selling. Cloudflare drops `.html` from addresses.
+Moving to Cloudflare (Worker `spinup`, static files only): `wrangler.jsonc` builds and publishes `dist/` on each push to `main`; `worker.js` reads the database every four hours so the free Supabase project is not paused. GitHub Pages stays on until the new address works; its rules do not allow selling. Cloudflare drops `.html` from addresses.
 
 ## Do not
 - Push to `main` without the owner's yes: a push publishes the site.

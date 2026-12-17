@@ -1,7 +1,9 @@
 {
-  // Cloudflare: builds dist/ and publishes only that folder. No server code.
+  // Cloudflare: builds dist/ and publishes only that folder. worker.js only keeps the free database awake.
   "name": "spinup",
+  "main": "worker.js",
   "compatibility_date": "2026-12-01",
   "build": { "command": "node tools/build-site.mjs" },
-  "assets": { "directory": "./dist" }
+  "assets": { "directory": "./dist" },
+  "triggers": { "crons": ["17 */4 * * *"] }
 }

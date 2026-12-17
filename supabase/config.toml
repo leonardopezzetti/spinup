@@ -1,3 +1,17 @@
+# Only what is declared here is pushed to the project: npx supabase config diff, then npx supabase config push --yes
+[auth]
+site_url = "https://leonardopezzetti.github.io/spinup/playbooks/account.html"
+additional_redirect_urls = ["https://leonardopezzetti.github.io/spinup/playbooks/account.html", "http://localhost:4321/playbooks/account.html"]
+
+# First sign-in uses "confirmation", the next ones "magic_link": same text.
+[auth.email.template.magic_link]
+subject = "Your Spinup code"
+content_path = "./supabase/templates/code.html"
+
+[auth.email.template.confirmation]
+subject = "Your Spinup code"
+content_path = "./supabase/templates/code.html"
+
 # Both functions check the caller themselves: Stripe by signature, visitors by their sign-in token or their checkout session.
 [functions.access]
 verify_jwt = false
