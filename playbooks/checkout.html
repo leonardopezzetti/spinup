@@ -242,7 +242,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
       <button role="radio" data-plan="single"${b ? "" : " hidden"}><b>This guide</b><small>$${price.single} · one-time</small></button>
       <button role="radio" data-plan="bundle"><em>Best value</em><b>All ${all} guides</b><small>$${price.bundle} · one-time</small></button>
     </div>
-    <button class="upg" id="upg" hidden><b>Add the other ${all - 1} guides for $${more} more</b><small>Bought one by one they would be $${all * price.single}.</small><span>Switch to all ${all}</span></button>
+    <button class="upg" id="upg" hidden><b>Add the other ${all - 1} guides for $${more} more</b><small>Bought one by one they would be $${(all - 1) * price.single}.</small><span>Switch to all ${all}</span></button>
     <ul class="gets" id="gets"></ul>
     <div class="all" aria-hidden="true"><div>${pills(rowA)}${pills(rowA)}</div><div>${pills(rowB)}${pills(rowB)}</div></div>
   </div>
@@ -254,7 +254,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     ${price.launch ? `<div class="line"><span>Launch price ends in</span><span data-countdown style="font-weight:600;font-variant-numeric:tabular-nums"></span></div>` : ""}
     <div class="total"><span>Total today</span><b><s id="was"></s><span id="tot">$${price[plan]}</span></b></div>
     <button class="cta" id="go">${lock}<span>Continue to secure payment</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
-    <p id="soon" hidden style="margin:12px 0 0;text-align:center;font-size:14px;color:#6e6e73">Purchases are not open yet. You cannot be charged.</p>
+    <p id="soon" hidden style="margin:12px auto 0;max-width:none;text-align:center;font-size:14px;color:#6e6e73">Purchases are not open yet. You cannot be charged.</p>
     <div class="trust"><span>One-time payment</span><span>No subscription</span><span>Card details never touch this site</span><a href="legal.html">Terms, refunds and privacy</a></div>
   </div></div>
   <div class="faq rise" style="--i:4">
