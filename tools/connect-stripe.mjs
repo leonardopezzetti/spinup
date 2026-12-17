@@ -30,6 +30,7 @@ const stripe = async (method, p, body) => {
   const r = await fetch(API + "/v1/" + p, { method, headers: { Authorization: "Bearer " + key, "Stripe-Version": "2026-11-18.endive" }, ...(body ? { body: new URLSearchParams(body) } : {}) }), j = await r.json();
   if (!r.ok) { console.error("Stripe: " + String(j.error?.message || r.status).replaceAll(key, "[key]")); process.exit(1); } return j;
 };
+for (const r of ["promotion_codes", "coupons", "products", "checkout/sessions"]) await stripe("GET", r + "?limit=1");   // stops here, with nothing changed, when the key misses a permission the shop needs
 const old = (await stripe("GET", "webhook_endpoints?limit=100")).data.filter(w => w.url === url);
 const hook = await stripe("POST", "webhook_endpoints", [["url", url], ["api_version", "2026-11-18.endive"], ["description", "Spinup purchases"], ...["checkout.session.completed", "checkout.session.async_payment_succeeded", "charge.refunded"].map(e => ["enabled_events[]", e])]);
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "spinup-")), file = path.join(dir, "env"); let ok;

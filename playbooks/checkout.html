@@ -48,7 +48,8 @@ body{min-height:100svh}
 .csafe svg{color:var(--c)}
 .csafe b{font-weight:600}
 .cend{display:flex;align-items:center}
-@media(max-width:760px){.steps3 b{display:none}.steps3 hr{width:18px}.csafe b{display:none}.csafe{display:none}.cback{max-width:130px}}
+@media(max-width:760px){.steps3 b{display:none}.steps3 hr{width:18px}.csafe b{display:none}.csafe{display:none}.cback{max-width:min(130px,100%)}.cotop{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}}
+@media(max-width:400px){.cotop{gap:8px}.steps3{gap:6px}.steps3 hr{width:10px}}
 .co h1{font-size:clamp(34px,5.4vw,58px);font-weight:600;letter-spacing:-.045em;line-height:1.02;margin-bottom:12px}
 .co h1 span{display:inline-block}
 .sub{font-size:18px;color:var(--mute);max-width:44ch}
@@ -368,7 +369,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     $("#pPlan").textContent = plan === "single" ? b[0] : "All " + all + " guides"; $("#pTot").textContent = usd(due(plan));
     const free = !!u && due(plan) === 0; $(".or", pay).hidden = free; $("#wApple").hidden = free || !window.ApplePaySession; $("#wGoogle").hidden = free || !!window.ApplePaySession;
     const cb = $(".wal.card", pay); cb.dataset.t ??= cb.innerHTML; cb.innerHTML = free ? "Get it free" : cb.dataset.t;
-    $("#demo").innerHTML = u ? (C.mode === "test" ? "<b>Test mode</b> · no real payment is taken" : free ? "Your code covers everything. Stripe only asks for your email, then you come straight back to your guide." : "You pay on Stripe’s secure page, then come straight back to your guide.") : "<b>Payments are not open yet.</b> Please come back soon.";
+    $("#demo").innerHTML = u ? (C.mode === "test" ? "<b>Test mode</b> · no real payment is taken" : free ? "Your code covers everything. No card needed: Stripe asks for your name, email and address, then you come straight back to your guide." : "You pay on Stripe’s secure page, then come straight back to your guide.") : "<b>Payments are not open yet.</b> Please come back soon.";
     $$("[data-go]", pay).forEach(x => x.disabled = !u);
     cc.style.setProperty("--lvl", "8%"); setTimeout(() => cc.style.setProperty("--lvl", plan === "bundle" ? "88%" : "46%"), 250);
     pay.classList.add("on"); pay.setAttribute("aria-hidden", "false"); document.body.style.overflow = "hidden";
