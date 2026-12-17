@@ -351,3 +351,6 @@ body:not(.locked) .visitor-only{display:none}
 @media(prefers-reduced-motion:reduce){.otp-digit,.otp-caret[data-on=true]{animation:none}}
 @keyframes otp-in{from{transform:translateY(45%) scale(.86);opacity:0;filter:blur(3px)}to{transform:none;opacity:1;filter:none}}
 @keyframes otp-breathe{from{opacity:1}to{opacity:.25}}
+
+/* label next to a tool whose link is an affiliate link */
+.aff{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;background:rgba(10,132,255,.1);color:#0060c7;font-size:11px;font-weight:600;line-height:1.5;vertical-align:1px;white-space:nowrap}

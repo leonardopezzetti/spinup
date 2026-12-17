@@ -33,6 +33,7 @@
 (async () => {
   const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const href = k => MY_REFERRAL_LINKS[k] || ("https://" + T[k][1]);
+  const aff = k => MY_REFERRAL_LINKS[k] ? ' <span class="aff">Affiliate</span>' : "";   // paid links are always labelled
   const want = new URLSearchParams(location.search).get("b"), b = B.find(x => slugOf(x[0]) === want), app = document.getElementById("app");
   if (!b) {
     app.innerHTML = '<div class="wrap" style="display:block;text-align:center;padding-top:120px"><h2>Guide not found</h2><p style="margin:10px auto 24px">This link does not match any business on the wheel.</p><a class="btn big" href="../business-wheel.html">Back to the wheel</a></div>';
@@ -75,7 +76,7 @@
   </div>
   <h3>Let AI do the first draft</h3>
   <div class="ai" data-step="${j}"></div>` : ""}
-  ${used(s).length ? `<div class="stack" style="margin-top:12px">${used(s).map(k => `<a class="toolbox" href="${href(k)}" target="_blank" rel="noopener sponsored"><span class="lg">${T[k][0][0]}</span><div><b>${esc(T[k][0])}</b><small>${esc(T[k][2])}</small></div><em>Open ↗</em></a>`).join("")}</div>` : ""}
+  ${used(s).length ? `<div class="stack" style="margin-top:12px">${used(s).map(k => `<a class="toolbox" href="${href(k)}" target="_blank" rel="noopener sponsored"><span class="lg">${T[k][0][0]}</span><div><b>${esc(T[k][0])}${aff(k)}</b><small>${esc(T[k][2])}</small></div><em>Open ↗</em></a>`).join("")}</div>` : ""}
 </section>`; };
 
   app.innerHTML = `
@@ -153,7 +154,7 @@ ${G ? `<section id="prompts" class="pb">
     <h2>Everything you need</h2>
     <div class="scroll"><table class="tbl">
       <tr><th>Tool</th><th>Used for</th><th>Step</th></tr>
-      ${tools.map(k => `<tr><td><a href="${href(k)}" target="_blank" rel="noopener sponsored">${esc(T[k][0])}</a></td><td>${esc(T[k][2])}</td><td>${steps.map((s, j) => s.includes(T[k][0]) ? j + 1 : 0).filter(Boolean).join(", ") || "Any"}</td></tr>`).join("")}
+      ${tools.map(k => `<tr><td><a href="${href(k)}" target="_blank" rel="noopener sponsored">${esc(T[k][0])}</a>${aff(k)}</td><td>${esc(T[k][2])}</td><td>${steps.map((s, j) => s.includes(T[k][0]) ? j + 1 : 0).filter(Boolean).join(", ") || "Any"}</td></tr>`).join("")}
     </table></div>
   </section>
 </div>
