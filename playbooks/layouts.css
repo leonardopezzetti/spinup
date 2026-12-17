@@ -1,0 +1,75 @@
+/* Spinup playbook layouts — alternative to the classic layout in playbook.css.
+   Chosen with <body data-layout="…"> (set by playbook.js from the top-bar picker, ?layout=… or the last choice).
+     bento      every section is a tile, tasks and extras sit in grids, floating chapter dock
+   Each layout ends with its own print rules so the PDF stays a clean A4 document. */
+
+/* ======================================================================
+   BENTO
+   ====================================================================== */
+body[data-layout=bento]{--bg:#eceef2;background:#eceef2;padding-bottom:84px}
+body[data-layout=bento] .cover-in{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:0 28px;align-items:end;background:#15161a;border-radius:36px;padding:clamp(22px,3.6vw,44px)}
+body[data-layout=bento] .cover-in::after{right:auto;left:-14%;bottom:-70%;background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 70%,transparent),transparent)}
+body[data-layout=bento] .cover-in>*{position:relative;z-index:1}
+body[data-layout=bento] .cover-in>.tags,body[data-layout=bento] .cover-in>h1,body[data-layout=bento] .cover-in>.promise{grid-column:1}
+body[data-layout=bento] .cover .tag{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.18)}
+body[data-layout=bento] .cover h1{font-size:clamp(32px,5vw,60px)}
+body[data-layout=bento] .facts{grid-column:2;grid-row:1/span 3;align-self:stretch;grid-template-columns:repeat(2,minmax(0,1fr));margin:0}
+body[data-layout=bento] .fact{display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-height:108px;border-radius:22px;background:rgba(255,255,255,.09);color:#fff}
+body[data-layout=bento] .fact small{color:rgba(255,255,255,.62)}
+body[data-layout=bento] .fact b{font-size:clamp(17px,2.1vw,25px)}
+body[data-layout=bento] .fact:first-child{background:var(--c)}
+body[data-layout=bento] .fact:first-child small{color:rgba(255,255,255,.88)}
+
+body[data-layout=bento] .wrap{grid-template-columns:minmax(0,1fr);gap:0;padding-top:14px}
+body[data-layout=bento] .side{display:block;position:fixed;top:auto;bottom:18px;left:50%;transform:translateX(-50%);z-index:40;max-width:calc(100vw - 24px)}
+body[data-layout=bento] .side h6,body[data-layout=bento] .meter{display:none}
+body[data-layout=bento] .toc{display:flex;gap:2px;padding:6px;border-radius:999px;background:rgba(255,255,255,.8);backdrop-filter:blur(20px) saturate(1.6);-webkit-backdrop-filter:blur(20px) saturate(1.6);box-shadow:0 0 0 1px var(--line),0 12px 40px rgba(0,0,0,.18);overflow-x:auto;scrollbar-width:none}
+body[data-layout=bento] .toc::-webkit-scrollbar{display:none}
+body[data-layout=bento] .toc .nonum{display:none}
+body[data-layout=bento] .toc a{font-size:0;gap:0;padding:0;border-radius:999px;justify-content:center;min-width:38px;height:38px}
+body[data-layout=bento] .toc a span{width:auto;font-size:13px}
+body[data-layout=bento] .toc a em{display:none}
+body[data-layout=bento] .toc a.on{background:#15161a;box-shadow:none}
+body[data-layout=bento] .toc a.on span{color:#fff}
+
+body[data-layout=bento] main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+body[data-layout=bento] main>*{grid-column:1/-1}
+body[data-layout=bento] main>#start,body[data-layout=bento] main>#roadmap{grid-column:auto}
+body[data-layout=bento]:not(.locked) .gated{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+body[data-layout=bento] main section{margin:0;background:#fff;border-radius:28px;padding:clamp(20px,3vw,32px);box-shadow:0 0 0 1px var(--line)}
+body[data-layout=bento] main #next{background:none;padding:0;box-shadow:none}
+body[data-layout=bento] #roadmap .weeks{grid-template-columns:repeat(2,minmax(0,1fr))}
+body[data-layout=bento] .num{border-radius:50%}
+body[data-layout=bento] .chapter{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+body[data-layout=bento] .chapter>*{grid-column:1/-1;margin:0!important}
+body[data-layout=bento] .chapter>h3{margin-top:8px!important}
+body[data-layout=bento] .chapter .keep>h3{margin-top:4px}
+body[data-layout=bento] .chapter .keep>.yt{margin-bottom:0}
+body[data-layout=bento] .todo{grid-template-columns:repeat(2,minmax(0,1fr))}
+body[data-layout=bento] .todo label{height:100%;background:#f5f5f7;border-color:transparent;border-radius:18px}
+body[data-layout=bento] .stack{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;align-items:start}
+body[data-layout=bento] .stack>*+*{margin-top:0}
+body[data-layout=bento] .card,body[data-layout=bento] .week,body[data-layout=bento] .day,body[data-layout=bento] .yt-card,body[data-layout=bento] .toolbox{background:#f5f5f7;border-color:transparent}
+@media(max-width:820px){
+  body[data-layout=bento] .cover-in{grid-template-columns:minmax(0,1fr)}
+  body[data-layout=bento] .facts{grid-column:1;grid-row:auto;margin-top:22px}
+  body[data-layout=bento] main,body[data-layout=bento] .chapter,body[data-layout=bento] .todo{grid-template-columns:minmax(0,1fr)}
+  }
+
+@media print{
+  body[data-layout=bento]{padding:0}
+  body[data-layout=bento] .todo label,body[data-layout=bento] .card,body[data-layout=bento] .week,body[data-layout=bento] .day,body[data-layout=bento] .yt-card,body[data-layout=bento] .toolbox{background:#fff}
+  body[data-layout=bento] .cover-in{display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;border-radius:0;height:297mm;padding:22mm 18mm}
+  body[data-layout=bento] .cover h1{font-size:46pt}
+  body[data-layout=bento] .facts{margin-top:30px;align-self:auto}
+  body[data-layout=bento] .fact{min-height:26mm}
+  body[data-layout=bento] main,body[data-layout=bento] .gated{display:block}
+  body[data-layout=bento] main section{padding:0;background:none;border-radius:0;box-shadow:none;margin-bottom:9mm}
+  body[data-layout=bento] .chapter{display:block}
+    body[data-layout=bento] .chapter>*+*{margin-top:9pt!important}
+  body[data-layout=bento] .todo{grid-template-columns:repeat(2,minmax(0,1fr))}
+      body[data-layout=bento] .stack{grid-template-columns:repeat(2,minmax(0,1fr));gap:9pt}
+}
+
+/* bento: while locked, the sticky unlock bar takes the bottom, so the chapter dock moves above it */
+body[data-layout=bento].locked .side{bottom:86px}

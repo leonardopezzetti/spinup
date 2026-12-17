@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Checkout — Spinup</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" href="../icons/icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="playbook.css">
+<!--
+  CHECKOUT PAGE. Opened by every unlock button as checkout.html?b=<slug>&plan=single|bundle
+  Step 1: plan choice + order summary. Step 2 (after "Continue to secure payment"): a glass sheet with wallets and card,
+  which all lead to Stripe's hosted page. Card details are never typed on this site.
+  After paying, Stripe sends the buyer to account.html, where the guide is already open; the purchase is also saved under their email.
+  Links: checkout-links.js, written by tools/setup-stripe.mjs. Prices: PRICE in ../data.js.
+  If the links are missing or were made for another price, the sheet says payments are not open.
+-->
+<style>
+body{min-height:100svh}
+.co{max-width:1080px;margin:0 auto;padding:40px 20px 80px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(24px,5vw,64px);align-items:start}
+@media(max-width:860px){.co{grid-template-columns:minmax(0,1fr)}}
+.rise{animation:rise .8s var(--ease) both;animation-delay:calc(var(--i,0)*70ms)}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+
+/* progress: Plan -> Payment -> Start */
+/* header: a floating glass bar. back link · logo · step tracker (centre) · secure mark */
+.cotop{position:sticky;top:12px;z-index:30;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;max-width:1080px;margin:12px auto 0;padding:8px 10px;border-radius:999px;background:rgba(255,255,255,.66);backdrop-filter:blur(24px) saturate(1.8);-webkit-backdrop-filter:blur(24px) saturate(1.8);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 0 0 1px var(--line),0 10px 30px rgba(8,25,60,.08);width:calc(100% - 24px);animation:rise .7s var(--ease) both}
+.cotop>:first-child{justify-self:start}.cotop>:last-child{justify-self:end}
+.cback{display:flex;align-items:center;gap:6px;height:38px;padding:0 14px 0 10px;border-radius:999px;background:rgba(0,0,0,.06);font-size:14px;font-weight:600;text-decoration:none;max-width:210px;transition:background .2s,transform .3s var(--ease)}
+.cback span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cback svg{flex:none;transition:transform .3s var(--ease)}
+.cback:hover{background:rgba(0,0,0,.1)}.cback:hover svg{transform:translateX(-3px)}
+.clogo{display:none}
+.steps3{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;color:var(--mute)}
+.steps3 span{display:flex;align-items:center;gap:7px;transition:color .3s}
+.steps3 b{font-weight:600}
+.steps3 i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;background:rgba(0,0,0,.07);transition:background .3s,color .3s,transform .5s cubic-bezier(.34,1.6,.5,1)}
+.steps3 .on{color:var(--ink)}.steps3 .on i{background:var(--c);color:#fff;transform:scale(1.08)}
+.steps3 hr{width:36px;border:0;height:2px;border-radius:2px;background:rgba(0,0,0,.1);position:relative;overflow:hidden}
+.steps3 hr::after{content:"";position:absolute;inset:0;background:var(--c);transform:scaleX(0);transform-origin:left;transition:transform .5s var(--ease)}
+.steps3 span.on+hr::after{transform:scaleX(1)}
+.csafe{display:flex;align-items:center;gap:7px;height:38px;padding:0 14px;font-size:13px;font-weight:600;color:var(--mute)}
+.csafe svg{color:var(--c)}
+.csafe b{font-weight:600}
+.cend{display:flex;align-items:center}
+@media(max-width:760px){.steps3 b{display:none}.steps3 hr{width:18px}.csafe b{display:none}.csafe{display:none}.cback{max-width:130px}}
+.co h1{font-size:clamp(34px,5.4vw,58px);font-weight:600;letter-spacing:-.045em;line-height:1.02;margin-bottom:12px}
+.co h1 span{display:inline-block}
+.sub{font-size:18px;color:var(--mute);max-width:44ch}
+
+/* plan switch with a sliding thumb */
+.switch{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:28px 0 22px;padding:5px;border-radius:22px;background:rgba(0,0,0,.06)}
+.switch .thumb{position:absolute;top:5px;bottom:5px;left:5px;width:calc(50% - 5px);border-radius:18px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.08),0 8px 24px rgba(0,0,0,.1);transition:transform .55s cubic-bezier(.34,1.4,.5,1)}
+.switch[data-plan=bundle] .thumb{transform:translateX(100%)}
+.switch button{position:relative;z-index:1;text-align:left;padding:14px 16px;border-radius:18px;color:var(--mute);transition:color .3s}
+.switch button[aria-checked=true]{color:var(--ink)}
+.switch b{display:block;font-size:15px;font-weight:600}
+.switch small{font-size:13px}
+.switch em{position:absolute;top:-9px;right:12px;font-style:normal;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--c);color:#fff}
+
+/* what you get: lines check themselves off one by one */
+.gets{list-style:none;padding:0;display:grid;gap:10px;font-size:16px}
+.gets li{display:flex;gap:12px;align-items:flex-start;line-height:1.4;animation:rise .6s var(--ease) both;animation-delay:calc(var(--j)*80ms)}
+.gets li::before{content:"";flex:none;width:22px;height:22px;margin-top:1px;border-radius:50%;background:var(--c) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/13px no-repeat;animation:tick .5s cubic-bezier(.34,1.6,.5,1) both;animation-delay:calc(var(--j)*80ms + 120ms)}
+@keyframes tick{from{transform:scale(0) rotate(-40deg)}}
+
+/* marquee of every guide (bundle only) */
+.all{margin-top:24px;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);height:0;opacity:0;transition:height .5s var(--ease),opacity .4s}
+.co[data-plan=bundle] .all{height:84px;opacity:1}
+.all div{display:flex;gap:8px;width:max-content;animation:slide 60s linear infinite}
+.all div+div{margin-top:8px;animation-direction:reverse;animation-duration:75s}
+.all:hover div{animation-play-state:paused}
+.all span{display:flex;align-items:center;gap:7px;white-space:nowrap;padding:8px 13px;border-radius:999px;background:#fff;box-shadow:0 0 0 1px var(--line);font-size:13px;font-weight:500}
+.all span::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--d)}
+@keyframes slide{to{transform:translateX(-50%)}}
+
+/* order card: tilts toward the pointer, with a soft spotlight */
+.order-wrap{position:sticky;top:92px;perspective:1100px}
+.order{position:relative;border-radius:32px;background:#fff;padding:22px;box-shadow:0 0 0 1px var(--line),0 30px 70px rgba(8,25,60,.14);transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .5s var(--ease);transform-style:preserve-3d;overflow:hidden}
+.order::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(320px circle at var(--mx,50%) var(--my,-40%),color-mix(in srgb,var(--c) 16%,transparent),transparent 70%);opacity:var(--glow,0);transition:opacity .4s}
+.stackc{position:relative;height:178px;margin:6px 6px 26px}
+.gc{position:absolute;inset:0;border-radius:22px;padding:18px;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(160deg,color-mix(in srgb,var(--d) 86%,#000),color-mix(in srgb,var(--d) 72%,#fff));box-shadow:0 10px 26px rgba(0,0,0,.16);transform-origin:50% 50%;transition:transform .7s cubic-bezier(.34,1.3,.5,1),opacity .4s}
+.gc small{font-size:12px;font-weight:600;opacity:.85}
+.gc b{font-size:22px;font-weight:600;letter-spacing:-.03em;line-height:1.1}
+.gc.extra{opacity:0;transform:scale(.9)}
+.co[data-plan=bundle] .gc.extra{opacity:1}
+.co[data-plan=bundle] .gc:nth-child(1){transform:rotate(-6deg) translate(-14px,4px) scale(.9)}
+.co[data-plan=bundle] .gc:nth-child(2){transform:rotate(5deg) translate(14px,6px) scale(.92)}
+.co[data-plan=bundle] .gc:nth-child(3){transform:rotate(-1deg) scale(.96)}
+.co[data-plan=bundle] .order:hover .gc:nth-child(1){transform:rotate(-10deg) translate(-22px,2px) scale(.9)}
+.co[data-plan=bundle] .order:hover .gc:nth-child(2){transform:rotate(9deg) translate(22px,4px) scale(.92)}
+.more64{position:absolute;right:14px;top:14px;z-index:3;font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;background:#15161a;color:#fff;opacity:0;transform:scale(.6);transition:opacity .3s,transform .5s cubic-bezier(.34,1.6,.5,1)}
+.co[data-plan=bundle] .more64{opacity:1;transform:none}
+.line{display:flex;justify-content:space-between;gap:16px;font-size:15px;padding:9px 0}
+.line span:first-child{color:var(--mute)}.line[hidden]{display:none}
+.total{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);margin-top:6px;padding:16px 0 18px}
+.total>span{font-size:17px;font-weight:600}
+.total b{font-size:54px;font-weight:600;letter-spacing:-.045em;line-height:1;font-variant-numeric:tabular-nums}
+.total b s{font-size:.4em;font-weight:500;color:var(--mute);margin-right:8px;letter-spacing:0}
+.upg{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;width:100%;text-align:left;margin-bottom:22px;padding:14px 16px;border-radius:18px;background:color-mix(in srgb,var(--c) 9%,#fff);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 30%,transparent);transition:transform .3s var(--ease),box-shadow .3s;animation:rise .6s var(--ease) both}
+.upg[hidden]{display:none}
+.upg:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 2px var(--c)}
+.upg b{flex:1 1 100%;font-size:15px;font-weight:600}
+.upg small{flex:1;color:var(--mute);font-size:13px}
+.upg span{font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;background:#111;color:#fff;white-space:nowrap}
+.cta .lk{transition:transform .4s cubic-bezier(.34,1.6,.5,1)}
+.cta:hover .lk{transform:translateY(-1px) rotate(-10deg)}
+.trust{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin-top:14px;font-size:12.5px;color:var(--mute)}
+.faq{grid-column:1/-1;max-width:720px;margin-top:8px;background:#fff;border-radius:22px;box-shadow:0 0 0 1px var(--line);padding:4px 20px}
+.faq details+details{border-top:1px solid var(--line)}
+.faq summary{display:flex;justify-content:space-between;gap:12px;padding:15px 0;font-size:15px;font-weight:600;cursor:pointer;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-size:20px;font-weight:400;line-height:1;color:var(--mute);transition:transform .3s var(--ease)}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq p{padding:0 0 16px;font-size:15px;color:var(--mute)}
+/* soft colour behind the glass */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(60vw 50vh at 85% 0%,color-mix(in srgb,var(--c) 22%,transparent),transparent 70%),radial-gradient(50vw 50vh at 0% 100%,rgba(79,156,242,.2),transparent 70%)}
+.order{background:rgba(255,255,255,.72);backdrop-filter:blur(26px) saturate(1.7);-webkit-backdrop-filter:blur(26px) saturate(1.7);box-shadow:inset 0 0 0 1px rgba(255,255,255,.8),0 0 0 1px var(--line),0 30px 70px rgba(8,25,60,.14)}
+
+/* ---------- payment sheet (step 2) ---------- */
+.pay{position:fixed;inset:0;z-index:70;display:flex;padding:16px;overflow:auto;overscroll-behavior:contain;background:rgba(8,25,60,.3);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);opacity:0;pointer-events:none;transition:opacity .35s}
+.pay.on{opacity:1;pointer-events:auto}
+.sheet2{position:relative;margin:auto;width:min(430px,100%);border-radius:34px;padding:26px;background:rgba(255,255,255,.66);backdrop-filter:blur(30px) saturate(1.9);-webkit-backdrop-filter:blur(30px) saturate(1.9);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(255,255,255,.6),0 40px 90px rgba(8,25,60,.3);transform:translateY(26px) scale(.96);transition:transform .6s cubic-bezier(.34,1.3,.5,1)}
+.pay.on .sheet2{transform:none}
+.px{position:absolute;top:18px;right:18px;width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.07);display:grid;place-items:center;transition:transform .3s var(--ease),background .2s}
+.px:hover{transform:rotate(90deg);background:rgba(0,0,0,.13)}
+.ph{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:0 44px 20px 0}
+.ph small{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+.ph b{font-size:17px;font-weight:600;letter-spacing:-.02em}
+.ph em{font-style:normal;font-size:30px;font-weight:600;letter-spacing:-.04em;line-height:1}
+.wal{display:flex;width:100%;align-items:center;justify-content:center;gap:8px;height:54px;border-radius:16px;font-size:17px;font-weight:600;transition:transform .3s var(--ease),box-shadow .3s}
+.wal:hover{transform:translateY(-2px)}.wal:active{transform:scale(.98)}
+.wal.dark{background:#111;color:#fff;box-shadow:0 10px 24px rgba(0,0,0,.2)}
+.wal.light{margin-top:10px;background:rgba(255,255,255,.9);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.wal.card{background:rgba(0,0,0,.06)}
+.wal svg{flex:none}
+.or{display:flex;align-items:center;gap:12px;margin:16px 0;font-size:13px;color:var(--mute)}
+.or::before,.or::after{content:"";flex:1;height:1px;background:rgba(0,0,0,.12)}
+.demo{display:block;margin-top:14px;text-align:center;font-size:12px;color:var(--mute)}
+.demo b{font-weight:600;color:var(--ink)}
+
+/* decorative card: the liquid shows how much of Spinup the plan covers */
+.ccw{perspective:1000px;padding:6px 0 20px}
+.cc{position:relative;width:100%;aspect-ratio:1.586;transform-style:preserve-3d;transform:rotateX(var(--rx,0deg)) rotateY(calc(var(--ry,0deg) + var(--flip,0deg)));transition:transform .7s cubic-bezier(.34,1.2,.5,1)}
+.cc.flip{--flip:180deg}
+.cf,.cb{position:absolute;inset:0;border-radius:20px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;color:#fff;background:linear-gradient(150deg,color-mix(in srgb,var(--c) 55%,#eaf4ff),color-mix(in srgb,var(--c) 30%,#fff));box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 0 0 1px rgba(255,255,255,.35)}
+.cb{transform:rotateY(180deg)}
+.water{position:absolute;left:-30%;right:-30%;bottom:-40%;height:calc(40% + var(--lvl,22%));transform:rotate(var(--slosh,0deg));transform-origin:50% 0;transition:height 1s cubic-bezier(.34,1.3,.5,1),transform .9s cubic-bezier(.3,1.5,.5,1)}
+.water svg{position:absolute;left:0;bottom:calc(100% - 1px);width:200%;height:18px;fill:color-mix(in srgb,var(--c) 82%,#063a8a);animation:wave 5s linear infinite}
+.water svg+svg{opacity:.45;animation-duration:8s;animation-direction:reverse;height:24px}
+.water i{position:absolute;inset:0;background:linear-gradient(color-mix(in srgb,var(--c) 82%,#063a8a),color-mix(in srgb,var(--c) 60%,#04275e))}
+@keyframes wave{to{transform:translateX(-50%)}}
+.cf>*:not(.water),.cb>*{position:absolute;z-index:1}
+.cbrand{left:18px;top:16px;display:flex;align-items:center;gap:7px;font-size:15px;font-weight:600;text-shadow:0 1px 2px rgba(0,0,0,.2)}
+.cbrand i{width:14px;height:14px;border-radius:50%;background:conic-gradient(#34c759,#0a84ff,#ff9f0a,#ff375f,#34c759)}
+.chip{left:18px;top:38%;width:38px;height:28px;border-radius:7px;background:linear-gradient(135deg,#f7dc8a,#d9a93b);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.cnum{left:18px;right:18px;bottom:44px;font-size:clamp(16px,4.6vw,20px);font-weight:600;letter-spacing:.09em;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px rgba(0,0,0,.25);white-space:nowrap}
+.cmeta{left:18px;right:18px;bottom:14px;display:flex;justify-content:space-between;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+.cmeta small{display:block;font-size:8px;opacity:.75;letter-spacing:.1em}
+.strip{left:0;right:0;top:16%;height:20%;background:rgba(10,20,40,.85)}
+.cvcb{right:18px;top:48%;padding:6px 12px;border-radius:8px;background:rgba(255,255,255,.92);color:#111;font-size:15px;font-weight:600;letter-spacing:.12em}
+.cb .lab{left:18px;top:50%;font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;opacity:.9}
+/* glass inputs */
+.wal:disabled{opacity:.4;pointer-events:none}.wal[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){.water svg{animation:none}.cc,.water,.sheet2{transition:none}}
+@media(max-width:860px){.order-wrap{position:static}.stackc{height:150px}}
+@media(max-width:480px){.cta{font-size:15px;padding:16px 14px;white-space:nowrap}}
+@media(prefers-reduced-motion:reduce){.rise,.gets li,.gets li::before,.all div{animation:none}.order{transform:none}}
+</style>
+</head>
+<body>
+<header class="cotop">
+  <a class="cback" id="backLink" href="../business-wheel.html" aria-label="Back to the guide"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span id="backTxt">Guide</span></a>
+  <a class="clogo" href="../business-wheel.html"><i></i>Spinup</a>
+  <div class="steps3" aria-label="Checkout steps"><span class="on"><i>1</i><b>Plan</b></span><hr><span><i>2</i><b>Payment</b></span><hr><span><i>3</i><b>Start</b></span></div>
+  <span class="cend"><span class="csafe"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg><b>Secure checkout</b></span><span id="acct"></span></span>
+</header>
+<div class="co" id="co"></div>
+<div class="pay" id="pay" role="dialog" aria-modal="true" aria-label="Payment" aria-hidden="true">
+  <div class="sheet2">
+    <button class="px" id="px" aria-label="Close"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+    <div class="ph"><div><small>Checkout</small><b id="pPlan"></b></div><em id="pTot"></em></div>
+      <div class="ccw" id="ccw"><div class="cc" id="cc">
+        <div class="cf">
+          <div class="water"><svg viewBox="0 0 1200 20" preserveAspectRatio="none"><path d="M0 10Q75 0 150 10T300 10T450 10T600 10T750 10T900 10T1050 10T1200 10V20H0Z"/></svg><svg viewBox="0 0 1200 20" preserveAspectRatio="none"><path d="M0 10Q100 20 200 10T400 10T600 10T800 10T1000 10T1200 10V20H0Z"/></svg><i></i></div>
+          <span class="cbrand"><i></i>Spinup</span><span class="chip"></span>
+          <span class="cnum" id="vNum">•••• •••• •••• ••••</span>
+          <span class="cmeta"><span><small>Card holder</small><span id="vName">You</span></span><span><small>Access</small><span id="vExp">Lifetime</span></span></span>
+        </div>
+        <div class="cb"><span class="strip"></span><span class="lab">Security code</span><span class="cvcb" id="vCvc">•••</span></div>
+      </div></div>
+    <button class="wal dark" data-go id="wApple" hidden>Apple Pay</button>
+    <button class="wal light" data-go id="wGoogle">Google Pay</button>
+    <div class="or">or</div>
+    <button class="wal card" data-go><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M2.5 10h19"/></svg>Pay with card</button>
+    <small class="demo" id="demo"></small>
+  </div>
+</div>
+<div id="toast" role="status"></div>
+<script src="../data.js"></script>
+<script src="checkout-links.js"></script>
+<script src="account-config.js"></script>
+<script src="account.js"></script>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const qs = new URLSearchParams(location.search), slug = qs.get("b");
+  const b = B.find(x => slugOf(x[0]) === slug) || null, co = $("#co"), all = B.length;
+  const price = typeof pricing === "function" ? pricing() : { single: 9, bundle: 49, launch: false, regular: {} };
+  const save = all * price.single - price.bundle, more = price.bundle - price.single;
+  let plan = qs.get("plan") === "bundle" || !b ? "bundle" : "single";
+  const level = b ? LV[b[2]] : LV[1];
+  document.body.style.setProperty("--c", level[1]);
+  if (b) { $("#backLink").href = guideHref(b[0], "./"); $("#backTxt").textContent = b[0]; $("#backLink").setAttribute("aria-label", "Back to " + b[0]); document.title = "Unlock " + b[0] + " — Spinup"; }
+  else { $("#backTxt").textContent = "Spinup"; $("#backLink").setAttribute("aria-label", "Back to the wheel"); }
+  let toastT;
+  const toast = m => { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 2200); };
+
+  // two other guides to fan out behind the chosen one when the bundle is picked
+  const lvOf = b ? b[2] : 1, others = [B.find(x => x !== b && x[2] !== lvOf), B.find(x => x !== b && x[2] !== lvOf && x[2] !== (B.find(y => y !== b && y[2] !== lvOf) || [])[2])].filter(Boolean);   // two guides of other levels, so the fan shows other colours
+  const card = (x, extra) => `<div class="gc${extra ? " extra" : ""}" style="--d:${LV[x[2]][1]}"><small>${LV[x[2]][0]} · ${esc(x[1])}</small><b>${esc(x[0])}</b></div>`;
+  const pills = list => list.map(x => `<span style="--d:${LV[x[2]][1]}">${esc(x[0])}</span>`).join("");
+  const half = Math.ceil(all / 2), rowA = B.slice(0, half), rowB = B.slice(half);
+  const lock = '<svg class="lk" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>';
+  const gets = {
+    single: [b ? "All " + b[7].length + " steps of " + b[0] : "", "A hand-picked YouTube video for each step", "A copy-paste AI prompt for each step, plus 3 more", "Checklists that save your progress", "Printable PDF", "Lifetime access and updates"].filter(Boolean),
+    bundle: ["Every guide on the wheel: all " + all + " businesses", "Videos, checklists and AI prompts in each one", "Printable PDF of every guide", "New guides and updates included", "Switch business any time without paying again"]
+  };
+
+  co.innerHTML = `
+  <div>
+    <h1 class="rise" style="--i:1" id="ttl"></h1>
+    <p class="sub rise" style="--i:2" id="sub"></p>
+    <div class="switch rise" style="--i:3" role="radiogroup" aria-label="Plan" id="sw">
+      <div class="thumb"></div>
+      <button role="radio" data-plan="single"${b ? "" : " hidden"}><b>This guide</b><small>$${price.single} · one-time</small></button>
+      <button role="radio" data-plan="bundle"><em>Best value</em><b>All ${all} guides</b><small>$${price.bundle} · one-time</small></button>
+    </div>
+    <button class="upg" id="upg" hidden><b>Add the other ${all - 1} guides for $${more} more</b><small>Bought one by one they would be $${all * price.single}.</small><span>Switch to all ${all}</span></button>
+    <ul class="gets" id="gets"></ul>
+    <div class="all" aria-hidden="true"><div>${pills(rowA)}${pills(rowA)}</div><div>${pills(rowB)}${pills(rowB)}</div></div>
+  </div>
+  <div class="order-wrap rise" style="--i:2"><div class="order" id="order">
+    <div class="stackc">${others.map(x => card(x, true)).join("")}${b ? card(b) : card(B[0])}<span class="more64">+ ${all - 1} more</span></div>
+    <div class="line"><span>Plan</span><span id="lPlan"></span></div>
+    <div class="line"><span>Access</span><span>Lifetime, with updates</span></div>
+    <div class="line" id="lSave" hidden><span>You save</span><span>$${save} vs one by one</span></div>
+    ${price.launch ? `<div class="line"><span>Launch price ends in</span><span data-countdown style="font-weight:600;font-variant-numeric:tabular-nums"></span></div>` : ""}
+    <div class="total"><span>Total today</span><b><s id="was"></s><span id="tot">$${price[plan]}</span></b></div>
+    <button class="cta" id="go">${lock}<span>Continue to secure payment</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+    <div class="trust"><span>One-time payment</span><span>No subscription</span><span>Card details never touch this site</span><a href="legal.html">Terms, refunds and privacy</a></div>
+  </div></div>
+  <div class="faq rise" style="--i:4">
+    <details><summary>Is this a subscription?</summary><p>No. You pay once and keep access, including later updates.</p></details>
+    <details><summary>What happens when I press continue?</summary><p>You pay on Stripe’s secure page. Right after, you come back here with your guide open. It is also saved under your email, so you can sign in from any device.</p></details>
+    <details><summary>I already paid. How do I get back in?</summary><p><a href="account.html">Sign in</a> with the email you used to pay. Your guides are there.</p></details>
+    <details><summary>Can I start with one guide and get the rest later?</summary><p>Yes. The bundle stays available at $${price.bundle}.</p></details>
+  </div>`;
+
+  if (!b) { co.querySelector(".switch").style.gridTemplateColumns = "minmax(0,1fr)"; $(".thumb").style.width = "calc(100% - 10px)"; }
+
+  // number ticker for the total
+  let shown = price[plan], raf;
+  const tick = to => {
+    cancelAnimationFrame(raf); const from = shown, t0 = performance.now(), el = $("#tot");
+    if (matchMedia("(prefers-reduced-motion:reduce)").matches) { shown = to; el.textContent = "$" + to; return; }
+    const step = t => { const k = Math.min(1, (t - t0) / 550), e = 1 - Math.pow(1 - k, 3); shown = Math.round(from + (to - from) * e); el.textContent = "$" + shown; if (k < 1) raf = requestAnimationFrame(step); };
+    raf = requestAnimationFrame(step);
+  };
+  const bought = () => plan === "single" ? owned(b[0]) : B.every(x => owned(x[0]));
+  const render = first => {
+    co.dataset.plan = plan; $("#sw").dataset.plan = b ? plan : "single";
+    $$("#sw button").forEach(x => x.setAttribute("aria-checked", String(x.dataset.plan === plan)));
+    $("#ttl").textContent = plan === "single" ? "Unlock " + b[0] : "Unlock all " + all + " guides";
+    $("#sub").textContent = plan === "single" ? "Everything you need to take this one from idea to first revenue." : "Every business on the wheel, so the next spin is already paid for.";
+    $("#lPlan").textContent = plan === "single" ? b[0] : "All " + all + " guides";
+    $("#upg").hidden = !(plan === "single" && more > 0); $("#lSave").hidden = !(plan === "bundle" && save > 0);
+    $("#was").textContent = price.launch && price.regular[plan] > price[plan] ? "$" + price.regular[plan] : "";
+    $("#go span").textContent = bought() ? "You own this. Open it" : "Continue to secure payment";
+    $("#gets").innerHTML = gets[plan].map((g, j) => `<li style="--j:${j}">${esc(g)}</li>`).join("");
+    if (!first) { tick(price[plan]); qs.set("plan", plan); history.replaceState(null, "", "?" + qs); }
+  };
+  $$("#sw button").forEach(x => x.onclick = () => { if (plan !== x.dataset.plan) { plan = x.dataset.plan; render(); } });
+  $("#sw").onkeydown = e => { if (b && (e.key === "ArrowLeft" || e.key === "ArrowRight")) { plan = plan === "single" ? "bundle" : "single"; render(); $('#sw button[data-plan="' + plan + '"]').focus(); } };
+  $("#upg").onclick = () => { plan = "bundle"; render(); };
+  render(true);
+  if (price.launch) { const run = () => { const t = countdown(price.ends); if (!t) return location.reload(); $$("[data-countdown]").forEach(e => e.textContent = t); }; run(); setInterval(run, 1000); }
+
+  // tilt + spotlight on the order card (pointer devices only)
+  const order = $("#order");
+  if (matchMedia("(hover:hover)").matches && !matchMedia("(prefers-reduced-motion:reduce)").matches) {
+    order.onpointermove = e => {
+      const r = order.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      order.style.setProperty("--ry", (x - .5) * 7 + "deg"); order.style.setProperty("--rx", (.5 - y) * 6 + "deg");
+      order.style.setProperty("--mx", x * 100 + "%"); order.style.setProperty("--my", y * 100 + "%"); order.style.setProperty("--glow", 1);
+    };
+    order.onpointerleave = () => { ["--ry", "--rx"].forEach(p => order.style.setProperty(p, "0deg")); order.style.setProperty("--glow", 0); };
+  }
+
+  /* ---------- step 2: payment sheet ---------- */
+  const pay = $("#pay"), cc = $("#cc"), reduce = matchMedia("(prefers-reduced-motion:reduce)").matches;
+  const C = typeof CHECKOUT !== "undefined" ? CHECKOUT : { mode: "off", price: {}, guides: {} };
+  // no link when it was made for another price: the buyer must never see one price here and another on Stripe
+  const ready = () => ACCOUNT.on && C.mode !== "off" && (C.mode !== "live" || sellerReady()) && C.price[plan] === price[plan] && /^https:/.test((plan === "bundle" ? C.bundle : C.guides[slug]) || "") ? (plan === "bundle" ? C.bundle : C.guides[slug]) : "";
+  // signed in: tell Stripe which account is buying, so the guide lands there even if another email is used to pay
+  const link = () => { const u = ready(), m = ACCOUNT.me(); return u && m ? u + (u.includes("?") ? "&" : "?") + "client_reference_id=" + encodeURIComponent(m.id) : u; };
+  const openPay = () => {
+    const u = link();
+    $("#pPlan").textContent = plan === "single" ? b[0] : "All " + all + " guides"; $("#pTot").textContent = "$" + price[plan];
+    $("#demo").innerHTML = u ? (C.mode === "test" ? "<b>Test mode</b> · no real payment is taken" : "You pay on Stripe’s secure page, then come straight back to your guide.") : "<b>Payments are not open yet.</b> Please come back soon.";
+    $$("[data-go]", pay).forEach(x => x.disabled = !u);
+    cc.style.setProperty("--lvl", "8%"); setTimeout(() => cc.style.setProperty("--lvl", plan === "bundle" ? "88%" : "46%"), 250);
+    pay.classList.add("on"); pay.setAttribute("aria-hidden", "false"); document.body.style.overflow = "hidden";
+    $(".steps3 span:nth-of-type(2)").classList.add("on"); setTimeout(() => $("#px").focus(), 60);
+  };
+  const closePay = () => { pay.classList.remove("on"); pay.setAttribute("aria-hidden", "true"); document.body.style.overflow = ""; $(".steps3 span:nth-of-type(2)").classList.remove("on"); $("#go").focus(); };
+  $("#acct").replaceWith(ACCOUNT.button());
+  $("#go").onclick = () => bought() ? location.href = plan === "single" ? guideHref(b[0], "./") : "account.html" : openPay(); $("#px").onclick = closePay;
+  pay.addEventListener("pointerdown", e => { if (e.target === pay) closePay(); });
+  addEventListener("keydown", e => { if (e.key === "Escape" && pay.classList.contains("on")) closePay(); });
+  // Apple Pay only exists in Safari and on Apple devices: do not promise it elsewhere
+  if (window.ApplePaySession) { $("#wApple").hidden = false; $("#wGoogle").hidden = true; }
+  $$("[data-go]", pay).forEach(x => x.onclick = () => { const u = link(); if (u) { x.textContent = "Opening Stripe…"; location.href = u; } });
+  addEventListener("pageshow", e => { if (e.persisted) location.reload(); });   // back from Stripe: reset the buttons
+  // tilt toward the pointer; the liquid leans the other way and settles
+  if (!reduce) {
+    const w = $("#ccw");
+    w.onpointermove = e => { const r = w.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; cc.style.setProperty("--ry", x * 16 + "deg"); cc.style.setProperty("--rx", -y * 12 + "deg"); cc.style.setProperty("--slosh", -x * 9 + "deg"); };
+    w.onpointerleave = () => { cc.style.setProperty("--ry", "0deg"); cc.style.setProperty("--rx", "0deg"); cc.style.setProperty("--slosh", "0deg"); };
+  }
+})();
+</script>
+</body>
+</html>

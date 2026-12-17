@@ -1,0 +1,6 @@
+# Both functions check the caller themselves: Stripe by signature, visitors by their sign-in token or their checkout session.
+[functions.access]
+verify_jwt = false
+
+[functions.stripe-webhook]
+verify_jwt = false

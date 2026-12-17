@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your account — Spinup</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" href="../icons/icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="playbook.css">
+<!--
+  ACCOUNT PAGE, opened by the person icon in every top bar: sign in with an emailed code, see the bought guides.
+  Stripe also sends buyers here after paying: account.html?session_id=cs_…  The purchase opens at once, without signing in first.
+  Logic: account.js. Project address: account-config.js.
+-->
+<style>
+body{min-height:100svh;display:flex;flex-direction:column}
+.un{flex:1;display:grid;place-items:center;padding:40px 16px 80px}
+.box{width:min(520px,100%);padding:clamp(24px,5vw,40px);border-radius:32px;background:#fff;box-shadow:0 0 0 1px var(--line),0 30px 70px rgba(8,25,60,.12);text-align:center;animation:in .7s var(--ease) both}
+@keyframes in{from{opacity:0;transform:translateY(16px)}}
+.ring{width:76px;height:76px;margin:0 auto 20px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#34c759,#0a84ff,#ff9f0a,#ff375f,#34c759)}
+.ring i{width:60px;height:60px;border-radius:50%;background:#fff;display:grid;place-items:center;color:var(--ink)}
+.ok .ring i path{stroke-dasharray:30;animation:draw .6s .35s var(--ease) both}
+@keyframes draw{from{stroke-dashoffset:30}to{stroke-dashoffset:0}}
+.box h1{font-size:clamp(28px,6vw,38px);font-weight:600;letter-spacing:-.04em;line-height:1.08;text-wrap:balance}
+.box>p{margin:10px auto 24px;max-width:40ch;color:var(--mute)}
+.mine{display:grid;gap:8px;margin:0 0 18px;max-height:340px;overflow:auto;text-align:left}
+.mine a{display:flex;align-items:center;gap:12px;padding:13px 16px;border-radius:16px;background:var(--bg);color:var(--ink);font-weight:600;font-size:15px;text-decoration:none;transition:background .2s}
+.mine a:hover{background:rgba(0,0,0,.08)}
+.mine a i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--d)}
+.mine a span{flex:1;min-width:0}.mine a em{font-style:normal;color:var(--mute)}
+.tip{margin:0 0 16px;padding:14px 16px;border-radius:16px;background:var(--bg);text-align:left;font-size:14px;line-height:1.45;color:var(--mute)}
+.tip b{color:var(--ink);overflow-wrap:anywhere}
+.row2{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+form label{display:block;text-align:left;font-size:14px;font-weight:600}
+form input{display:block;width:100%;height:52px;margin:6px 0 12px;padding:0 16px;border:0;border-radius:16px;background:var(--bg);font:inherit;font-size:16px;font-weight:500;color:var(--ink);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+form input::placeholder{color:#6e6e73;font-weight:400}
+form input:focus{outline:0;box-shadow:inset 0 0 0 2px var(--c)}
+.err{min-height:22px;margin-bottom:8px;text-align:left;font-size:14px;color:#c4002b}
+.alt{display:inline-block;margin-top:18px;font-size:14px;font-weight:500;color:var(--mute)}
+#code{font-size:22px;font-weight:600;letter-spacing:.3em;text-align:center;font-variant-numeric:tabular-nums}
+.spin .ring{animation:sp 1.4s linear infinite}.spin .ring i{animation:sp 1.4s linear infinite reverse}@keyframes sp{to{transform:rotate(360deg)}}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.box,.ok .ring i path,.spin .ring,.spin .ring i{animation:none}}
+</style>
+</head>
+<body>
+<header class="top"><a class="back" href="../business-wheel.html"><i></i>Spinup</a><span class="t">Your account</span></header>
+<main class="un"><div class="box" id="box">
+  <div class="ring"><i><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path id="ico"/></svg></i></div>
+  <h1 id="ttl" aria-live="polite"></h1>
+  <p id="sub" aria-live="polite"></p>
+  <div id="view"></div>
+  <div class="err" id="err" role="alert"></div>
+  <a class="alt" href="../business-wheel.html">Back to the wheel</a> &nbsp; <a class="alt" href="legal.html#privacy">Privacy</a>
+</div></main>
+<div id="toast" role="status"></div>
+<script src="../data.js"></script>
+<script src="account-config.js"></script>
+<script src="account.js"></script>
+<script>
+(() => {
+  const $ = s => document.querySelector(s), view = $("#view"), esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const ICON = { me: "M8 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0M4.5 20.5c.8-4 3.8-6 7.5-6s6.7 2 7.5 6", ok: "M5 12.5l4.5 4.5L19 7.5", mail: "M3.5 6h17v12h-17zM4 7l8 6 8-6" };
+  const SAY = { offline: "No connection. Check it and try again.", slow: "Too many attempts. Wait a few minutes and try again.", server: "Something went wrong on our side. Try again in a moment.", refused: "That did not work. Check what you typed and try again.", signin: "Your sign-in has expired. Sign in again." };
+  const err = m => { $("#err").textContent = m || ""; }, say = e => err(SAY[e.code] || SAY.server);
+  const draw = (icon, title, sub, html, cls = "") => { $("#box").className = "box " + cls; $("#ico").setAttribute("d", ICON[icon]); $("#ttl").textContent = title; $("#sub").textContent = sub; view.innerHTML = html; err(); };
+  const submit = fn => { const f = view.querySelector("form"); f.onsubmit = async e => { e.preventDefault(); const b = f.querySelector(".cta"); if (b.disabled) return; err(); b.disabled = true; try { await fn(); } catch (x) { say(x); } b.disabled = false; }; };
+  const find = p => B.find(x => slugOf(x[0]) === p);
+
+  function askEmail(email = "", note) {
+    draw("me", "Sign in to Spinup", "We email you a code. No password to remember.", `<form><label>Email<input id="mail" type="email" name="email" autocomplete="email" inputmode="email" placeholder="you@example.com" value="${esc(email)}" required></label><button class="cta"><span>Send me a code</span></button></form>`);
+    err(note); submit(async () => { const m = $("#mail").value.trim().toLowerCase(); await ACCOUNT.sendCode(m); askCode(m); });
+  }
+  function askCode(m) {
+    draw("mail", "Check your email", "We sent a message to " + m + ". Enter the code, or open the link in it.", `<form><label>Code<input id="code" name="code" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9 ]{6,12}" maxlength="12" required></label><button class="cta"><span>Sign in</span></button></form><div class="row2"><button class="btn ghost" id="again">Use another email</button></div>`);
+    $("#code").focus(); $("#again").onclick = () => askEmail(m);
+    submit(async () => { try { await ACCOUNT.verify(m, $("#code").value.replace(/\D/g, "")); } catch (e) { if (e.code === "refused" || e.code === "signin") return err("This code is wrong or has expired."); throw e; } await home(); });
+  }
+  async function home() {
+    const m = ACCOUNT.me(); if (!m) return askEmail();
+    draw("me", "One moment", "Loading your guides.", "", "spin");
+    let r; try { r = await ACCOUNT.ask(); } catch (e) { if (!ACCOUNT.me()) return askEmail(m.email, SAY.signin); draw("me", "Your guides", m.email, '<button class="cta" id="re"><span>Try again</span></button>'); $("#re").onclick = home; return say(e); }
+    if (!ACCOUNT.me()) return askEmail(m.email, SAY.signin);
+    const all = r.products.includes("all"), list = all ? B : r.products.map(find).filter(Boolean);
+    draw("me", all ? "All " + B.length + " guides are yours" : list.length ? "Your guides" : "No guides yet", "Signed in as " + m.email,
+      (list.length ? `<div class="mine">${list.map(b => `<a href="${guideHref(b[0], "./")}" style="--d:${LV[b[2]][1]}"><i></i><span>${esc(b[0])}</span><em>Open</em></a>`).join("")}</div>`
+        : `<p class="tip">Already paid? Sign in with the same email you used on the payment page.</p><a class="cta" href="checkout.html?plan=bundle"><span>See the guides</span></a>`) +
+      `<div class="row2"><button class="btn ghost" id="out">Sign out</button></div>`);
+    $("#out").onclick = async () => { await ACCOUNT.signOut(); askEmail(); };
+  }
+  /* back from Stripe: account.html?session_id=cs_… */
+  async function paid(id, n = 0) {
+    if (!n) draw("me", "Confirming your payment", "This takes a few seconds.", "", "spin");
+    let r; try { r = await ACCOUNT.claim(id); } catch (e) {
+      if (n < 4) return setTimeout(() => paid(id, n + 1), 1500 * (n + 1));
+      draw("me", "We could not check your payment", "If you paid, your purchase is safe. Try again, or sign in later with the email you used to pay.", '<button class="cta" id="re"><span>Try again</span></button>'); $("#re").onclick = () => paid(id); return say(e);
+    }
+    const c = r.claimed || {}, m = ACCOUNT.me(), all = c.product === "all", b = c.product && find(c.product);
+    if (c.status === "pending") return draw("mail", "Payment on its way", "Your bank has not confirmed it yet. This can take a few days. Then sign in here with the email you used to pay: your guide will be waiting.", "");
+    if (c.status === "refunded") return draw("me", "This purchase was refunded", "It no longer opens the guide.", "");
+    if (!b && !all) return m ? home() : askEmail("", "This payment link is no longer valid. Sign in with the email you used to pay.");
+    if (b) document.body.style.setProperty("--c", LV[b[2]][1]);
+    draw("ok", all ? "All " + B.length + " guides are open" : b[0] + " is open", "Thank you. You can start right now.",
+      (m ? `<p class="tip">Saved to your account, <b>${esc(m.email)}</b>.</p>` : `<p class="tip">To open it on any device, sign in with <b>${esc(c.email)}</b>. Without signing in, it stays open in this browser for 24 hours.</p>`) +
+      `<a class="cta" href="${all ? "../business-wheel.html#all" : guideHref(b[0], "./")}"><span>${all ? "Choose a guide" : "Open my guide"}</span></a>` + (m ? "" : '<div class="row2"><button class="btn ghost" id="si">Sign in now</button></div>'), "ok");
+    if (!m) $("#si").onclick = () => askEmail(c.email);
+  }
+
+  const id = new URLSearchParams(location.search).get("session_id"), back = ACCOUNT.on && ACCOUNT.fromLink();
+  if (id) history.replaceState(null, "", location.pathname);   // keep it out of the address bar and of shared links
+  if (!ACCOUNT.on) draw("me", "Accounts open soon", "You will sign in here to find the guides you bought.", "");
+  else if (id) paid(id);
+  else if (back && back !== "ok") askEmail("", back);
+  else home();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+dist/
+spinup-site.zip
+.DS_Store
+.impeccable/hook.cache.json
+private/
+supabase/.temp/

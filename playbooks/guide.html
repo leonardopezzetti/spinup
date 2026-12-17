@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Detailed guide — Spinup</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" href="../icons/icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="playbook.css">
+<link rel="stylesheet" href="layouts.css">
+</head>
+<!--
+  GENERATED DETAILED GUIDE. One page for every business that has no hand-written playbook yet.
+  Open as guide.html?b=<slug>   (slug = business name in lower-case with dashes, e.g. curated-newsletter)
+  Optional: &layout=classic|bento. Steps 2-5, prompts and scoreboard are encrypted in locked/ and open for buyers (account.js)
+  Built from ../data.js (B: the 5 steps and tools, T: tools, VIDEOS: YouTube picks) and guide-content.js
+  (GUIDE: per business intro, 30-day plan, per-step why / tasks / finish line / example / mistake / AI prompt,
+  3 library prompts, 3 weekly metrics). A business missing from GUIDE falls back to the bare outline.
+-->
+<body class="compact" data-pdf="">
+<div id="app"></div>
+<div id="toast" role="status"></div>
+<script src="../data.js"></script>
+<script src="guide-content.js"></script>
+<script src="account-config.js"></script>
+<script src="account.js"></script>
+<script>
+(async () => {
+  const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const href = k => MY_REFERRAL_LINKS[k] || ("https://" + T[k][1]);
+  const want = new URLSearchParams(location.search).get("b"), b = B.find(x => slugOf(x[0]) === want), app = document.getElementById("app");
+  if (!b) {
+    app.innerHTML = '<div class="wrap" style="display:block;text-align:center;padding-top:120px"><h2>Guide not found</h2><p style="margin:10px auto 24px">This link does not match any business on the wheel.</p><a class="btn big" href="../business-wheel.html">Back to the wheel</a></div>';
+    return;
+  }
+  let full = null;
+  try { full = await ACCOUNT.open(want); } catch (e) { document.body.dataset.access = "error"; }
+  if (full) { GUIDE[b[0]] = full.guide; document.body.dataset.access = "full"; }
+  const [name, cat, lv, cost, first, range, pitch, steps, tools] = b, level = LV[lv];
+  document.title = name + " — Spinup detailed guide";
+  Object.assign(document.body.dataset, { slug: slugOf(name), biz: name });
+  document.body.style.setProperty("--c", level[1]);
+
+  // short chapter title from the step sentence
+  const title = s => { let t = s.split(/[.:]|, | such as | with /)[0]; if (t.split(" ").length > 9) t = t.split(" and ")[0]; return t; };
+  const used = s => tools.filter(k => s.includes(T[k][0]));
+  const bold = s => { let h = esc(s); for (const k of tools) h = h.replace(esc(T[k][0]), "<b>" + esc(T[k][0]) + "</b>"); return h; };
+  const pad = n => String(n).padStart(2, "0");
+  const G = typeof GUIDE !== "undefined" && GUIDE[name];          // written material from guide-content.js (falls back to the bare outline)
+  const todo = (h, sm) => `<li><label><input type="checkbox"><span>${h}${sm ? `<small>${sm}</small>` : ""}</span></label></li>`;
+
+  const chapter = (s, j) => { const g = G && G.steps[j]; return `
+<section id="ch${j + 1}" class="chapter">
+  <div class="keep">
+  <div class="ch-head"><div class="num">${j + 1}</div><div><div class="kicker">Step ${j + 1} of ${steps.length}</div><h2>${esc(title(s))}</h2></div></div>
+  <p class="lead" style="margin-top:12px">${bold(s)}</p>
+  ${g ? `<p style="margin-top:10px">${bold(g.why)}</p>` : ""}
+  <div class="yt" data-step="${j}"></div>
+  </div>
+  <div class="keep">
+  <h3>Do this</h3>
+  <ul class="todo">
+    ${g ? g.tasks.map(t => todo(bold(t))).join("") : todo("Watch the video above and write down three things to copy") + used(s).map(k => todo("Open " + esc(T[k][0]) + " and set up your account", esc(T[k][2]))).join("") + todo(bold(s))}
+  </ul>
+  </div>
+  ${g ? `<div class="done"><b>Done when</b><span>${bold(g.done)}</span></div>
+  <div class="stack" style="margin-top:12px">
+    <div class="example"><div class="lab">Example · illustrative</div><p>${bold(g.example)}</p></div>
+    <div class="warn"><div class="lab">Common mistake</div><p>${bold(g.mistake)}</p></div>
+  </div>
+  <h3>Let AI do the first draft</h3>
+  <div class="ai" data-step="${j}"></div>` : ""}
+  ${used(s).length ? `<div class="stack" style="margin-top:12px">${used(s).map(k => `<a class="toolbox" href="${href(k)}" target="_blank" rel="noopener sponsored"><span class="lg">${T[k][0][0]}</span><div><b>${esc(T[k][0])}</b><small>${esc(T[k][2])}</small></div><em>Open ↗</em></a>`).join("")}</div>` : ""}
+</section>`; };
+
+  app.innerHTML = `
+<header class="top">
+  <a class="back" href="../business-wheel.html"><i></i>Spinup</a>
+  <span class="t">Detailed guide · ${esc(name)}</span>
+  <a class="btn" data-pdf-btn href="#">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg>PDF</a>
+</header>
+
+<div class="cover"><div class="cover-in">
+  <div class="tags"><span class="tag">Spinup detailed guide</span><span class="tag">${level[0]}</span><span class="tag">${esc(cat)}</span></div>
+  <h1>${esc(name)}</h1>
+  <p class="promise">${esc(pitch)}</p>
+  <div class="facts">
+    <div class="fact"><small>Startup cost</small><b>${cost}</b></div>
+    <div class="fact"><small>First revenue</small><b>${first}</b></div>
+    <div class="fact"><small>Rough range</small><b>${range}</b></div>
+    <div class="fact"><small>Inside</small><b>${steps.length} videos · ${G ? steps.length + (G.np || G.prompts.length) : 0} AI prompts</b></div>
+  </div>
+</div></div>
+
+<div class="wrap">
+<aside class="side">
+  <h6>Contents</h6>
+  <ol class="toc">
+    <li><a href="#start"><span>00</span>Start here</a></li>
+    <li><a href="#roadmap"><span>—</span>The path</a></li>
+    ${steps.map((s, j) => `<li><a href="#ch${j + 1}"${j ? " data-lock" : ""}><span>${pad(j + 1)}</span>${esc(title(s))}<em${j ? "" : ' class="visitor-only"'}>${j ? "" : "Free"}</em></a></li>`).join("")}
+    ${G ? '<li><a href="#prompts" data-lock><span>AI</span>Prompt library<em></em></a></li><li><a href="#metrics" data-lock><span>—</span>Scoreboard<em></em></a></li>' : ""}
+    <li><a href="#toolkit" data-lock><span>—</span>Toolkit<em></em></a></li>
+    <li><a href="#next"><span>—</span>What next</a></li>
+  </ol>
+  <div class="meter buyer-only"><small><span>Your progress</span><span data-done>0 of 0</span></small><div class="bar"><i></i></div></div>
+</aside>
+
+<main>
+<section id="start">
+  <div class="kicker">Start here</div>
+  <h2>${esc(pitch)}</h2>
+  <p class="lead">${G ? esc(G.intro) : "Five steps, in order. Each one has a video picked from YouTube, the tools it needs and a short checklist. Finish a step before opening the next."}</p>
+  <h3>How to use this guide</h3>
+  <p>Each step has a video picked from YouTube, four tasks, a clear finish line and a prompt you can paste into Claude or ChatGPT. Tick tasks off as you go: progress saves in this browser, and the PDF has the same checklist for printing.</p>
+</section>
+
+<section id="roadmap">
+  <div class="kicker">The path</div>
+  <h2>${steps.length} steps to first revenue</h2>
+  <div class="weeks five">${steps.map(s => `<div class="week"><b>${esc(title(s))}</b></div>`).join("")}</div>
+  ${G ? `<h3>Your first 30 days</h3><div class="weeks">${G.week.map(w => `<div class="week"><p style="color:var(--ink);margin-top:4px">${esc(w)}</p></div>`).join("")}</div>` : ""}
+</section>
+
+${chapter(steps[0], 0)}
+
+<div class="gated">
+  <div class="gate"><div class="gate-card"></div></div>
+  ${steps.slice(1).map((s, j) => chapter(s, j + 1)).join("")}
+${G ? `<section id="prompts" class="pb">
+    <div class="kicker">Prompt library</div>
+    <h2>Three prompts to keep using</h2>
+    <p>Paste one into Claude or ChatGPT, replace the parts in <mark class="ph">[BRACKETS]</mark> and send. They work best when you also paste your own notes, numbers or drafts.</p>
+    ${G.prompts.map((q, i) => `<h3>${esc(q.title)}</h3><div class="ai" data-lib="${i}"></div>`).join("")}
+  </section>
+  <section id="metrics" class="keep">
+    <div class="kicker">Scoreboard</div>
+    <h2>Track these every week</h2>
+    <p>Three numbers are enough. Write them down on the same day each week and change one thing at a time.</p>
+    <div class="scroll" style="margin-top:16px"><table class="tbl score">
+      <tr><th>What to track</th><th>Week 1</th><th>Week 2</th><th>Week 3</th><th>Week 4</th></tr>
+      ${G.metrics.map(m => `<tr><td>${esc(m)}</td><td></td><td></td><td></td><td></td></tr>`).join("")}
+    </table></div>
+  </section>` : ""}
+  <section id="toolkit" class="pb">
+    <div class="kicker">Toolkit</div>
+    <h2>Everything you need</h2>
+    <div class="scroll"><table class="tbl">
+      <tr><th>Tool</th><th>Used for</th><th>Step</th></tr>
+      ${tools.map(k => `<tr><td><a href="${href(k)}" target="_blank" rel="noopener sponsored">${esc(T[k][0])}</a></td><td>${esc(T[k][2])}</td><td>${steps.map((s, j) => s.includes(T[k][0]) ? j + 1 : 0).filter(Boolean).join(", ") || "Any"}</td></tr>`).join("")}
+    </table></div>
+  </section>
+</div>
+
+<section id="next">
+  <div class="next">
+    <div class="kicker" style="color:color-mix(in srgb,var(--c) 60%,#fff)">What next</div>
+    <h2>Finished this one?</h2>
+    <p>Spin again for a second income stream, or get all 64 guides and pick deliberately.</p>
+    <div class="row"><a class="btn big" href="../business-wheel.html">Spin the wheel</a><a class="btn big ghost" data-checkout="bundle" href="#">All 64 guides · $<span data-price="bundle">49</span></a></div>
+  </div>
+  <p class="print-only" style="margin-top:10pt;font-size:9pt;color:#6e6e73">Figures are estimates for orientation, not guarantees. Videos belong to their creators and are not made by Spinup. Some tool links are referral links. © Spinup.</p>
+</section>
+</main>
+</div>`;
+  const s = document.createElement("script"); s.src = "playbook.js"; document.body.append(s);
+})();
+</script>
+</body>
+</html>

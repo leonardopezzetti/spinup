@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Terms and privacy — Spinup</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" href="../icons/icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="playbook.css">
+<!--
+  TERMS, PRIVACY, REFUNDS. Seller details come from SELLER in ../data.js. Draft written by AI on 2026-12-17 from what the site really does:
+  have a professional check it before selling. If the site starts using another service, add it here.
+-->
+<style>
+.lg{max-width:760px;margin:0 auto;padding:44px 20px 90px}
+.lg h1{font-size:clamp(32px,6vw,48px);font-weight:600;letter-spacing:-.04em;line-height:1.08}
+.lg h2{margin:44px 0 10px;font-size:26px;scroll-margin-top:90px}
+.lg h3{margin:22px 0 4px;font-size:17px}
+.lg p,.lg li{color:#3a3a3c;line-height:1.6}.lg p+p{margin-top:10px}.lg ul{margin:8px 0 8px 20px;list-style:disc}.lg li+li{margin-top:6px}
+.lg nav{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}
+.lg a:not(.btn){color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+</style>
+</head>
+<body>
+<header class="top"><a class="back" href="../business-wheel.html"><i></i>Spinup</a><span class="t">Terms and privacy</span></header>
+<main class="lg">
+  <h1>Terms and privacy</h1>
+  <p style="margin-top:12px">Last updated: 17 December 2026</p>
+  <nav><a class="btn ghost" href="#terms">Terms</a><a class="btn ghost" href="#refunds">Refunds</a><a class="btn ghost" href="#privacy">Privacy</a></nav>
+  <p id="seller"></p>
+
+  <h2 id="terms">Terms</h2>
+  <h3>What you buy</h3><p>Digital guides: text, checklists, AI prompts and a selection of YouTube videos. You pay once, for one guide or for all of them. There is no subscription. Nothing is shipped.</p>
+  <h3>How you get it</h3><p>The guide opens on this site right after the payment is confirmed. Sign in with the email you used to pay to open it on any device. Some payment methods take a few days to confirm.</p>
+  <h3>How you may use it</h3><p>The guides are for your own use, including in your own business. You may not resell, publish or share them, or give others access to your account.</p>
+  <h3>No promise of results</h3><p>Costs, timing and income figures are rough estimates, and examples are illustrative. Your results depend on you and on the market. The guides are general information, not legal, tax or financial advice.</p>
+  <h3>Other people’s services</h3><p>Guides link to tools and videos we do not run. Their own terms and prices apply. Some links may be referral links, which can earn us a commission at no extra cost to you.</p>
+  <h3>Your rights</h3><p>Nothing here limits the rights that consumer law gives you where you live.</p>
+
+  <h2 id="refunds">Refunds</h2>
+  <p>Payments are processed by Stripe. At checkout the order is sold through Link, a Stripe company, which also sends your receipt and can help with payment questions.</p>
+  <p>To ask for a refund, use the link in your receipt or write to us<span class="mail"></span>. Depending on where you live, the law may give you a right to withdraw from an online purchase. After a full refund the guide closes.</p>
+
+  <h2 id="privacy">Privacy</h2>
+  <h3>What we keep</h3>
+  <ul>
+    <li><b>If you buy:</b> your email, what you bought, the amount, the date and Stripe’s reference numbers. We need them to give you access and to keep our accounts. We never see your card details.</li>
+    <li><b>If you sign in:</b> your email and the technical record of your sign-ins.</li>
+    <li><b>In your browser only:</b> your sign-in, checklist progress, sound setting and chosen layout. Clear your browser data to delete them.</li>
+  </ul>
+  <p>We do not use advertising or analytics cookies, and we do not sell your data.</p>
+  <h3>Why we may use it</h3><p>To provide what you bought (contract), to meet tax and accounting duties (legal obligation), and to keep the site secure (legitimate interest).</p>
+  <h3>Who else receives data</h3>
+  <ul>
+    <li><b>Stripe and Link</b> for payments, receipts and tax.</li>
+    <li><b>Supabase</b> for sign-in and the list of purchases.</li>
+    <li><b>GitHub Pages</b>, which hosts this site, and <b>Google</b> and <b>Cloudflare</b>, which deliver fonts, tool icons, video previews and code. They receive your IP address, as every website you open does.</li>
+    <li><b>YouTube</b>, when you play a video.</li>
+  </ul>
+  <p>Some of these companies may process data outside the European Union, under the safeguards described in their own privacy notices.</p>
+  <h3>How long</h3><p>Purchases: for as long as you have access, and afterwards as long as tax law requires. Account: until you ask us to delete it.</p>
+  <h3>Your choices</h3><p>You can ask to see, correct, move or delete your data, or object to its use, by writing to us<span class="mail"></span>. You can also complain to your data protection authority. In Italy it is the <a href="https://www.garanteprivacy.it" rel="noopener" target="_blank">Garante per la protezione dei dati personali</a>.</p>
+</main>
+<script src="../data.js"></script>
+<script>
+  const S = SELLER, at = document.querySelector("#seller");
+  at.textContent = sellerReady() ? ["Spinup is run by " + S.name, S.address, S.vat && "VAT " + S.vat, S.email].filter(Boolean).join(" · ") : "Seller details will be listed here before purchases open.";
+  if (S.email) document.querySelectorAll(".mail").forEach(m => { const a = document.createElement("a"); a.href = "mailto:" + S.email; a.textContent = S.email; m.append(" at ", a); });
+</script>
+</body>
+</html>
