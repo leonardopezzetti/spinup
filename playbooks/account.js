@@ -11,7 +11,7 @@ const ACCOUNT = (() => {
     let r; try { r = await fetch(C.url.replace(/\/$/, "") + path, { method: "POST", headers: { apikey: C.key, "Content-Type": "application/json", ...(token ? { Authorization: "Bearer " + token } : {}) }, body: JSON.stringify(body) }); }
     catch (e) { throw fail("offline"); }
     const j = await r.json().catch(() => ({}));
-    if (!r.ok) throw fail(r.status === 429 ? "slow" : r.status >= 500 ? "server" : r.status === 401 ? "signin" : "refused", j.msg || j.error_description || j.error);
+    if (!r.ok) throw fail((j.error_code || j.code) === "email_address_not_authorized" ? "nomail" : r.status === 429 ? "slow" : r.status >= 500 ? "server" : r.status === 401 ? "signin" : "refused", j.msg || j.error_description || j.error);
     return j;
   };
   const claims = t => { try { return JSON.parse(decodeURIComponent(escape(atob(t.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))))); } catch (e) { return {}; } };

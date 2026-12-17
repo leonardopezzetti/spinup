@@ -124,7 +124,7 @@
   };
   boxes.forEach((b, i) => {
     b.checked = !!saved[i];
-    b.onchange = () => { saved[i] = b.checked; store.set("spinup-pb-" + slug, saved); meter(); };
+    b.onchange = () => { saved[i] = b.checked; saved.t = boxes.length; store.set("spinup-pb-" + slug, saved); meter(); };
   });
   meter();
 

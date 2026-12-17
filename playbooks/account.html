@@ -36,6 +36,18 @@ body{min-height:100svh;display:flex;flex-direction:column}
 .mine a span{flex:1;min-width:0}.mine a em{font-style:normal;color:var(--mute)}
 .tip{margin:0 0 16px;padding:14px 16px;border-radius:16px;background:var(--bg);text-align:left;font-size:14px;line-height:1.45;color:var(--mute)}
 .tip b{color:var(--ink);overflow-wrap:anywhere}
+.who{display:flex;align-items:center;gap:14px;margin:0 0 14px;padding:14px 16px;border-radius:20px;background:var(--bg);text-align:left}
+.who i{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#111;color:#fff;font-style:normal;font-weight:600;font-size:18px}
+.who div{flex:1;min-width:0}.who b{display:block;font-size:15px;overflow-wrap:anywhere}.who small{font-size:13px;color:var(--mute)}
+.nums{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 18px}
+.nums div{padding:14px 16px;border-radius:20px;background:var(--bg);text-align:left}.nums b{display:block;font-size:24px;font-weight:600;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.nums small{font-size:13px;color:var(--mute)}
+.box h2{margin:0 0 8px;text-align:left;font-size:17px;font-weight:600;letter-spacing:-.02em}
+.find{display:block;width:100%;height:46px;margin:0 0 8px;padding:0 16px;border:0;border-radius:16px;-webkit-appearance:none;appearance:none;background:#fff;box-shadow:inset 0 0 0 1px rgba(0,0,0,.14);font:inherit;font-size:16px;color:var(--ink)}
+.find::placeholder{color:#6e6e73}.find:focus{outline:0;box-shadow:inset 0 0 0 2px var(--c)}
+@media(max-width:480px){.who{flex-wrap:wrap}.who .btn{width:100%;justify-content:center}}
+.mine small{display:block;font-size:13px;font-weight:500;color:var(--mute)}
+.help{margin:18px 0 0;text-align:left;border-top:1px solid var(--line)}
+.help details{border-bottom:1px solid var(--line);font-size:14px}.help summary{padding:14px 0;font-weight:600;cursor:pointer}.help p{margin:0 0 14px;color:var(--mute);line-height:1.5}
 .row2{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
 form label{display:block;text-align:left;font-size:14px;font-weight:600}
 form input{display:block;width:100%;height:52px;margin:6px 0 12px;padding:0 16px;border:0;border-radius:16px;background:var(--bg);font:inherit;font-size:16px;font-weight:500;color:var(--ink);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
@@ -67,11 +79,14 @@ form input:focus{outline:0;box-shadow:inset 0 0 0 2px var(--c)}
 (() => {
   const $ = s => document.querySelector(s), view = $("#view"), esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const ICON = { me: "M8 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0M4.5 20.5c.8-4 3.8-6 7.5-6s6.7 2 7.5 6", ok: "M5 12.5l4.5 4.5L19 7.5", mail: "M3.5 6h17v12h-17zM4 7l8 6 8-6" };
-  const SAY = { offline: "No connection. Check it and try again.", slow: "Too many attempts. Wait a few minutes and try again.", server: "Something went wrong on our side. Try again in a moment.", refused: "That did not work. Check what you typed and try again.", signin: "Your sign-in has expired. Sign in again." };
+  const SAY = { offline: "No connection. Check it and try again.", nomail: "We cannot send codes to this address yet. Sign-in opens to everyone soon.", slow: "Too many attempts. Wait a few minutes and try again.", server: "Something went wrong on our side. Try again in a moment.", refused: "That did not work. Check what you typed and try again.", signin: "Your sign-in has expired. Sign in again." };
   const err = m => { $("#err").textContent = m || ""; }, say = e => err(SAY[e.code] || SAY.server);
   const draw = (icon, title, sub, html, cls = "") => { $("#box").className = "box " + cls; $("#ico").setAttribute("d", ICON[icon]); $("#ttl").textContent = title; $("#sub").textContent = sub; view.innerHTML = html; err(); };
   const submit = fn => { const f = view.querySelector("form"); f.onsubmit = async e => { e.preventDefault(); const b = f.querySelector(".cta"); if (b.disabled) return; err(); b.disabled = true; try { await fn(); } catch (x) { say(x); } b.disabled = false; }; };
   const find = p => B.find(x => slugOf(x[0]) === p);
+
+  // ticked tasks of one guide, saved in this browser by playbook.js
+  const progress = b => { let s = {}; try { s = JSON.parse(localStorage.getItem("spinup-pb-" + slugOf(b[0]))) || {}; } catch (e) {} return { n: Object.keys(s).filter(k => k !== "t" && s[k]).length, t: s.t || 0 }; };
 
   function askEmail(email = "", note) {
     draw("me", "Sign in to Spinup", "We email you a code. No password to remember.", `<form><label>Email<input id="mail" type="email" name="email" autocomplete="email" inputmode="email" placeholder="you@example.com" value="${esc(email)}" required></label><button class="cta"><span>Send me a code</span></button></form>`);
@@ -87,11 +102,20 @@ form input:focus{outline:0;box-shadow:inset 0 0 0 2px var(--c)}
     draw("me", "One moment", "Loading your guides.", "", "spin");
     let r; try { r = await ACCOUNT.ask(); } catch (e) { if (!ACCOUNT.me()) return askEmail(m.email, SAY.signin); draw("me", "Your guides", m.email, '<button class="cta" id="re"><span>Try again</span></button>'); $("#re").onclick = home; return say(e); }
     if (!ACCOUNT.me()) return askEmail(m.email, SAY.signin);
-    const all = r.products.includes("all"), list = all ? B : r.products.map(find).filter(Boolean);
-    draw("me", all ? "All " + B.length + " guides are yours" : list.length ? "Your guides" : "No guides yet", "Signed in as " + m.email,
-      (list.length ? `<div class="mine">${list.map(b => `<a href="${guideHref(b[0], "./")}" style="--d:${LV[b[2]][1]}"><i></i><span>${esc(b[0])}</span><em>Open</em></a>`).join("")}</div>`
-        : `<p class="tip">Already paid? Sign in with the same email you used on the payment page.</p><a class="cta" href="checkout.html?plan=bundle"><span>See the guides</span></a>`) +
-      `<div class="row2"><button class="btn ghost" id="out">Sign out</button></div>`);
+    const all = r.products.includes("all"), list = (all ? B : r.products.map(find).filter(Boolean)).map(b => ({ b, ...progress(b) }));
+    list.sort((x, y) => (y.n > 0) - (x.n > 0));   // the guides already started come first; the rest keep their order
+    const done = list.reduce((t, x) => t + x.n, 0), mail = SELLER.email ? ` or write to <a href="mailto:${esc(SELLER.email)}">${esc(SELLER.email)}</a>` : "";
+    const row = x => `<a href="${guideHref(x.b[0], "./")}" style="--d:${LV[x.b[2]][1]}"><i></i><span>${esc(x.b[0])}${x.n ? `<small>${x.t ? x.n + " of " + x.t : x.n} tasks done</small>` : ""}</span><em>${x.n ? "Continue" : "Open"}</em></a>`;
+    draw("me", "Your profile", list.length ? "Your guides and your progress, in one place." : "You are signed in. Your guides will appear here.",
+      `<div class="who"><i aria-hidden="true">${esc(m.email[0].toUpperCase())}</i><div><b>${esc(m.email)}</b><small>${all ? "All guides, lifetime access" : list.length ? "Lifetime access" : "Free account"}</small></div><button class="btn ghost" id="out">Sign out</button></div>` +
+      (list.length ? `<div class="nums"><div><b>${list.length}</b><small>${list.length === 1 ? "guide" : "guides"} open</small></div><div><b>${done}</b><small>${done === 1 ? "task" : "tasks"} done</small></div></div><h2>Your guides</h2>` +
+          (list.length > 8 ? '<input class="find" id="find" type="search" placeholder="Search your guides" aria-label="Search your guides">' : "") + `<div class="mine" id="mine">${list.map(row).join("")}</div>` +
+          (all ? "" : `<a class="cta" href="checkout.html?plan=bundle"><span>Get all ${B.length} guides</span></a>`)
+        : `<p class="tip">Already paid? Sign in with the same email you used on the payment page.</p><a class="cta" href="../business-wheel.html#all"><span>Choose a guide</span></a>`) +
+      `<div class="help"><details><summary>Receipts and refunds</summary><p>Your receipt was emailed when you paid. Use the link in it${mail} to ask for a refund.</p></details>
+       <details><summary>A guide is missing</summary><p>Guides are saved under the email used to pay. If it was another one, sign out and sign in with that email.</p></details>
+       <details><summary>Where is my progress saved?</summary><p>In this browser only. On another device your guides are there, but the ticked tasks start from zero.</p></details></div>`);
+    const f = $("#find"); if (f) f.oninput = () => { const q = f.value.trim().toLowerCase(), hit = list.filter(x => x.b[0].toLowerCase().includes(q)); $("#mine").innerHTML = hit.length ? hit.map(row).join("") : '<p class="tip">No guide with this name.</p>'; };
     $("#out").onclick = async () => { await ACCOUNT.signOut(); askEmail(); };
   }
   /* back from Stripe: account.html?session_id=cs_… */
