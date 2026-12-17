@@ -364,7 +364,7 @@ const guideHref=(name,base="playbooks/")=>PLAYBOOKS[name]?PLAYBOOKS[name].replac
    The payment links are in playbooks/checkout-links.js, written by tools/setup-stripe.mjs. After changing a price here, run it again. */
 const PRICE={single:9,bundle:49};
 // Who sells: shown in playbooks/legal.html. Real payments stay closed until name, address and email are filled in. vat: "IT…" or "" if none.
-const SELLER={name:"",address:"",vat:"",email:""};
+const SELLER={name:"Leonardo Pezzetti",address:"Via Residenza Campo 141, 20054 Segrate (MI), Italy",vat:"",email:"official.spinup@gmail.com"};
 const sellerReady=()=>!!(SELLER.name&&SELLER.address&&SELLER.email);
 /* ---------- sponsors ----------
    Paid placements, asked for on playbooks/partners.html and added here by hand after the owner accepts and is paid.
