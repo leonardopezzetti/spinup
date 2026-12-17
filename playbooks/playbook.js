@@ -58,6 +58,16 @@
       '</pre><div class="ai-go no-print"><a href="https://claude.ai/new?q=' + q + '" target="_blank" rel="noopener">Open in Claude ↗</a><a href="https://chatgpt.com/?q=' + q + '" target="_blank" rel="noopener">Open in ChatGPT ↗</a></div></div>';
   });
 
+  /* ---- sponsors (SPONSORS in ../data.js): after the free step, labelled, left out of the PDF ---- */
+  const ads = biz && typeof sponsorsFor === "function" ? sponsorsFor(biz[0]) : [];
+  if (ads.length && $(".gated")) {
+    const s = document.createElement("section"); s.className = "no-print"; s.id = "sponsor";
+    s.innerHTML = '<div class="kicker" style="color:var(--mute);margin-bottom:10px">Sponsored</div><div class="stack">' + ads.map(a =>
+      '<a class="toolbox" href="' + esc(a.url) + '" target="_blank" rel="noopener sponsored nofollow"><span class="lg" style="background:#15161a">' + (a.type === "video" ? "▶" : esc(a.name[0])) + '</span><div><b>' + esc(a.name) + '</b><small>' + esc(a.text) + '</small></div><em>' + (a.type === "video" ? "Watch on YouTube ↗" : "Open ↗") + '</em></a>').join("") +
+      '</div><p style="font-size:13px;margin-top:10px">Paid placement. It is not part of the steps or of our recommended tools.</p>';
+    $(".gated").before(s);
+  }
+
   /* ---- unlock pop-up (.gate-card): the only pricing UI, built here so every guide gets the same offer ---- */
   (() => {
     const card = $(".gate-card"), gated = $(".gated"); if (!card || !gated) return;

@@ -364,6 +364,15 @@ const PRICE={single:9,bundle:49};
 // Who sells: shown in playbooks/legal.html. Real payments stay closed until name, address and email are filled in. vat: "IT…" or "" if none.
 const SELLER={name:"",address:"",vat:"",email:""};
 const sellerReady=()=>!!(SELLER.name&&SELLER.address&&SELLER.email);
+/* ---------- sponsors ----------
+   Paid placements, asked for on playbooks/partners.html and added here by hand after the owner accepts and is paid.
+   Each one shows only from its first to its last day, always labelled "Sponsored", and never replaces the recommended tools or video picks.
+   { type:"tool"|"video", name:"Acme", text:"One line, max 140 characters", url:"https://…", guides:["Curated Newsletter"] or "all", from:"2027-01-01", until:"2027-01-31" }
+   Videos open on YouTube and are never played inside the page: YouTube does not allow selling ads around its player. */
+const SPONSORS=[];
+const SPONSOR_PRICE={tool:29,video:19};   // US dollars a month, for one guide (shown on partners.html; nothing is charged automatically)
+const day=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const sponsorsFor=name=>{const t=day(new Date());return SPONSORS.filter(s=>/^https?:\/\//.test(s.url)&&s.from<=t&&t<=s.until&&(s.guides==="all"||s.guides.includes(name)))};
 /* Launch offer (the only scarcity on the site, and it is real by construction):
    PRICE applies until the end of OFFER.ends (YYYY-MM-DD); from the next day OFFER.regular applies automatically,
    the countdown disappears and nothing is crossed out. Leave ends "" for no offer. Only set a date you will keep,

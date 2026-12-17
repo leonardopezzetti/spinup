@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Feature your tool or video — Spinup</title>
+<meta name="description" content="Show your software or YouTube video inside Spinup's guides to starting an online business. Affiliate programs are listed free, sponsored spots are monthly.">
+<link rel="canonical" href="https://spinup.itsaconceptofmindset.workers.dev/playbooks/partners">
+<link rel="icon" href="../favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" href="../icons/icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="playbook.css">
+<!--
+  PARTNERS PAGE, opened by "Feature your tool or video" on the wheel page. The form adds a row to the Supabase table partner_requests
+  (supabase/migrations/20261217120000_partner_requests.sql); nothing is charged here. Accepted sponsors go by hand into SPONSORS in ../data.js,
+  affiliate links into MY_REFERRAL_LINKS. Prices: SPONSOR_PRICE in ../data.js.
+-->
+<style>
+.pt{max-width:1080px;margin:0 auto;padding:clamp(36px,6vw,72px) 20px 90px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px);gap:clamp(32px,6vw,80px);align-items:start}
+.pt h1{font-size:clamp(36px,5.4vw,60px);font-weight:600;letter-spacing:-.045em;line-height:1.04;text-wrap:balance}
+.pt .sub{margin-top:16px;max-width:46ch;font-size:18px;line-height:1.5;color:var(--mute)}
+.pt h2{margin:40px 0 4px;font-size:22px;font-weight:600;letter-spacing:-.025em}
+.deal{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 20px;padding:18px 0;border-bottom:1px solid var(--line)}
+.deal b{font-size:17px;font-weight:600;letter-spacing:-.015em}.deal em{font-style:normal;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}.deal p{grid-column:1/-1;max-width:56ch;font-size:15px;line-height:1.5;color:var(--mute)}
+.rules{margin:10px 0 0 18px;list-style:disc;color:#3a3a3c;font-size:15px;line-height:1.5}.rules li+li{margin-top:8px}
+.form{padding:clamp(20px,3vw,30px);border-radius:32px;background:#fff;box-shadow:0 0 0 1px var(--line),0 30px 70px rgba(8,25,60,.1)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0 0 18px;padding:4px;border:0;border-radius:18px;background:var(--bg)}
+.seg label{position:relative;cursor:pointer}.seg input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
+.seg span{display:block;padding:12px 8px;border-radius:14px;text-align:center;font-size:15px;font-weight:600;color:var(--mute);transition:background .2s,color .2s}
+.seg input:checked+span{background:#111;color:#fff}.seg input:focus-visible+span{outline:2px solid #0a6fe0;outline-offset:2px}
+.f{display:block;margin:0 0 14px;font-size:14px;font-weight:600}.f small{float:right;font-weight:500;color:var(--mute);font-variant-numeric:tabular-nums}
+.f input,.f select,.f textarea{display:block;width:100%;min-height:50px;margin-top:6px;padding:12px 16px;border:0;border-radius:16px;-webkit-appearance:none;appearance:none;background:var(--bg);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);font:inherit;font-size:16px;font-weight:500;color:var(--ink)}
+.f select{padding-right:44px;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236e6e73' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 9 7 7 7-7'/%3E%3C/svg%3E") no-repeat right 16px center}
+.f textarea{resize:vertical;min-height:84px;line-height:1.4}
+.f :is(input,select,textarea):focus{outline:0;box-shadow:inset 0 0 0 2px #0a6fe0}
+.f ::placeholder{color:#6e6e73;font-weight:400}
+.hp{position:absolute;left:-9999px}
+.prev{margin:4px 0 18px}.prev>small{display:block;margin-bottom:6px;font-size:13px;color:var(--mute)}
+.prev .toolbox{background:var(--bg);border-color:transparent}.prev .toolbox:hover{transform:none}.prev .lg{background:#15161a}.prev :is(b,small){overflow-wrap:anywhere}
+.err{min-height:20px;margin:0 0 8px;font-size:14px;color:#c4002b}
+.fine{display:block;margin-top:14px;font-size:13px;line-height:1.5;color:var(--mute);text-align:center}.fine a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.sent h2{margin:0 0 8px;font-size:28px}.sent p{margin-bottom:20px;line-height:1.5;color:var(--mute)}
+@media(max-width:860px){.pt{grid-template-columns:minmax(0,1fr)}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="top"><a class="back" href="../business-wheel.html"><i></i>Spinup</a><span class="t">For software makers and YouTubers</span></header>
+<main class="pt">
+  <div>
+    <h1>Put your tool or video inside the guides.</h1>
+    <p class="sub">People open a Spinup guide when they want to start an online business and need to choose what to use. Yours can be there.</p>
+    <h2>Three ways in</h2>
+    <div class="deal"><b>You have an affiliate program</b><em>No fee</em><p>We earn your commission when someone buys. We list the tool only where it helps with a step.</p></div>
+    <div class="deal"><b>Sponsored tool or startup</b><em><span data-p="tool"></span> a month</em><p>Your name, one line and a link in the guide you choose, in view of every visitor, right after the free step.</p></div>
+    <div class="deal"><b>Sponsored YouTube video</b><em><span data-p="video"></span> a month</em><p>Same spot, for your video. It opens on YouTube, so the view counts on your channel.</p></div>
+    <h2>How it works</h2>
+    <ul class="rules">
+      <li>Send the form. We read every request and reply by email only if it fits. You pay nothing until we agree on the guide and the dates.</li>
+      <li>Sponsored prices are in US dollars, before tax, for one guide. One month at a time, with no automatic renewal.</li>
+      <li>Every paid spot says “Sponsored”. Paying never changes our steps, tools or video picks.</li>
+      <li>Spinup is new. We do not promise views, clicks or sales.</li>
+      <li>We say no to gambling, adult content, “get rich quick” offers and anything misleading.</li>
+    </ul>
+  </div>
+  <div class="form" id="box">
+    <form novalidate>
+      <fieldset class="seg"><label><input type="radio" name="kind" value="tool" checked><span>Tool or startup</span></label><label><input type="radio" name="kind" value="video"><span>YouTube video</span></label></fieldset>
+      <label class="f" id="dealF">How would you like to work with us?<select name="deal"><option value="affiliate">I have an affiliate program</option><option value="monthly">Sponsored, paid monthly</option></select></label>
+      <label class="f"><span id="nameL">Name</span><input name="name" maxlength="80" autocomplete="organization" required></label>
+      <label class="f"><span id="urlL">Link</span><input name="url" type="url" inputmode="url" maxlength="300" placeholder="https://" required></label>
+      <label class="f">What it does, in one line <small id="left">140</small><textarea name="pitch" maxlength="140" rows="2" required></textarea></label>
+      <label class="f">Guide<select name="guide"><option value="">Suggest one for me</option></select></label>
+      <label class="f">Your email<input name="email" type="email" inputmode="email" autocomplete="email" maxlength="200" required></label>
+      <label class="hp" aria-hidden="true">Leave empty<input name="site" tabindex="-1" autocomplete="off"></label>
+      <div class="prev" id="prev"><small>How it will look</small><div class="toolbox"><span class="lg" id="pL"></span><div><b id="pN"></b><small id="pT"></small></div><em id="pE"></em></div></div>
+      <p class="err" id="err" role="alert"></p>
+      <button class="cta"><span>Send request</span></button>
+      <small class="fine">We use these details only to answer you. <a href="legal.html#privacy">Privacy</a></small>
+    </form>
+  </div>
+</main>
+<script src="../data.js"></script>
+<script src="account-config.js"></script>
+<script>
+(() => {
+  const $ = s => document.querySelector(s), form = $("form"), F = form.elements, err = m => { $("#err").textContent = m || ""; };
+  document.querySelectorAll("[data-p]").forEach(e => e.textContent = "$" + SPONSOR_PRICE[e.dataset.p]);
+  B.map(b => b[0]).sort((a, b) => a.localeCompare(b)).forEach(n => F.guide.add(new Option(n, slugOf(n))));
+  const want = new URLSearchParams(location.search).get("b"); if (want && B.some(b => slugOf(b[0]) === want)) F.guide.value = want;
+
+  const video = () => F.kind.value === "video", deal = () => video() ? "monthly" : F.deal.value;
+  const paint = () => {
+    const v = video(), name = F.name.value.trim();
+    $("#dealF").hidden = v; $("#nameL").textContent = v ? "Video title" : "Name"; $("#urlL").textContent = v ? "YouTube link" : "Website";
+    F.url.placeholder = v ? "https://www.youtube.com/watch?v=…" : "https://";
+    $("#left").textContent = 140 - F.pitch.value.length;
+    $("#prev small").textContent = deal() === "monthly" ? "Preview · Sponsored" : "Preview";
+    $("#pL").textContent = v ? "▶" : (name[0] || "Y").toUpperCase(); $("#pN").textContent = name || (v ? "Your video title" : "Your tool");
+    $("#pT").textContent = F.pitch.value.trim() || "Your line appears here"; $("#pE").textContent = v ? "Watch on YouTube ↗" : "Open ↗";
+  };
+  form.addEventListener("input", () => { err(); paint(); }); form.addEventListener("change", paint); paint();
+
+  const link = s => { try { const u = new URL(/^https?:\/\//i.test(s) ? s : "https://" + s); return /^https?:$/.test(u.protocol) && u.hostname.includes(".") && !/\s/.test(s) ? u : null; } catch (e) { return null; } };
+  const stop = (el, m) => { err(m); el.focus(); };
+  form.onsubmit = async e => {
+    e.preventDefault(); const b = form.querySelector(".cta"); if (b.disabled) return; err();
+    const name = F.name.value.trim(), pitch = F.pitch.value.trim(), email = F.email.value.trim(), u = link(F.url.value.trim());
+    if (name.length < 2) return stop(F.name, video() ? "Write the title of the video." : "Write the name of your tool.");
+    if (!u) return stop(F.url, "Check the link. It should look like https://example.com");
+    if (video() && !/(^|\.)(youtube\.com|youtu\.be)$/.test(u.hostname)) return stop(F.url, "Use a link to a YouTube video.");
+    if (pitch.length < 10) return stop(F.pitch, "Describe it in at least 10 characters.");
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return stop(F.email, "Check your email address.");
+    const row = { kind: F.kind.value, deal: deal(), name, url: u.href, pitch, guide: F.guide.value || null, email };
+    b.disabled = true;
+    try {
+      if (!F.site.value) {   // a filled hidden field means a bot: say thanks, store nothing
+        const r = await fetch(ACCOUNT_CONFIG.url + "/rest/v1/partner_requests", { method: "POST", headers: { apikey: ACCOUNT_CONFIG.key, "Content-Type": "application/json", Prefer: "return=minimal" }, body: JSON.stringify(row) });
+        if (!r.ok) { b.disabled = false; return err(r.status === 429 ? "Too many requests for now. Try again tomorrow." : r.status === 404 ? "Requests are not open yet. Nothing was sent, please come back soon." : "Your request was not sent. Try again in a moment."); }
+      }
+    } catch (x) { b.disabled = false; return err("No connection. Check it and try again."); }
+    const box = $("#box"); box.innerHTML = '<div class="sent" tabindex="-1"><h2>Request received</h2><p></p><a class="cta" href="../business-wheel.html"><span>Back to the wheel</span></a></div>';
+    box.querySelector("p").textContent = "Thank you. If " + name + " fits Spinup, we will write to " + email + "."; box.firstChild.focus(); box.scrollIntoView({ block: "center" });
+  };
+})();
+</script>
+</body>
+</html>

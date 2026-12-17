@@ -8,6 +8,7 @@ A landing page with a 3D spinning wheel that picks a random social-media busines
 - `playbooks/ai-content-for-brands.html` — sample paid playbook; copy it to make a new one (instructions in the comment at the top).
 - `playbooks/guide.html` — generated detailed guide for every business without a hand-written playbook: `guide.html?b=<slug>` (add `&layout=…`). Renders `B` (steps, tools) + `VIDEOS` + `GUIDE`.
 - `playbooks/guide-content.js` — `GUIDE`: written material for all 64 businesses (intro, 30-day plan, per step: why / 4 tasks / finish line / example / common mistake / AI prompt; 3 library prompts; 3 weekly metrics). About 590 KB, loaded by every guide page. Drafted by AI on 2026-11-27 and only spot-checked by a human reading two businesses: review before selling. `playbooks/content/part-*.json` are leftover drafting files, not loaded.
+- `playbooks/partners.html` — page for software makers and YouTubers who want to be featured; sponsors live in `SPONSORS` in `data.js` (see AGENTS.md, Sponsors).
 - `playbooks/legal.html` — terms, refunds, privacy; seller details from `SELLER` in `data.js`. Live payments stay closed until they are filled in.
 - `playbooks/playbook.css`, `playbooks/playbook.js` — shared layout, print/PDF styles and behaviour for all playbooks.
 - `playbooks/layouts.css` — the alternative layout (`bento`; `editorial` and `revolve` were removed at the owner's request), with its own print rules. Picked from the top-bar select, `?layout=`, or the last choice (localStorage). Owner has not chosen one yet; `classic` is the default.

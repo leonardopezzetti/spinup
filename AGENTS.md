@@ -21,6 +21,9 @@ Main address: https://spinup.itsaconceptofmindset.workers.dev/ (Cloudflare Worke
 ## Owner sign-in
 The owner signs in on the account page with "Owner sign-in" (email and password). The flag `spinup_owner` in the user's `app_metadata` makes the `access` function accept only the password for that user; everybody else can use only the emailed code or link. Never write the owner's email or password in this repository.
 
+## Sponsors
+"Feature your tool or video" on the wheel page opens `playbooks/partners.html`. The form adds a row to `partner_requests` (`supabase/migrations/20261217120000_partner_requests.sql`, run once in the Supabase SQL Editor). The owner reads requests in the Table Editor, answers by email, is paid outside the site, then the sponsor is added to `SPONSORS` in `data.js` with its first and last day: it shows in the wheel's guide sheet and after step 1 of the guide, always labelled "Sponsored", and disappears by itself. Never put a paid item among the recommended tools or `VIDEOS`, and never play a paid video inside the page (YouTube rules).
+
 ## Do not
 - Push to `main` without the owner's yes: a push publishes the site.
 - Commit or paste anything from `private/` (paid text in clear, keys) or any `sk_`, `rk_`, `whsec_` or `sb_secret_` key. If you work from GitHub you do not have `private/`: do not run `build-locked.mjs`.
