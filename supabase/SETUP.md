@@ -22,7 +22,7 @@ Le chiavi segrete vanno solo nei punti indicati: mai in chat, mai in un file del
    - `STRIPE_WEBHOOK_SECRET`: il "signing secret" (`whsec_…`) del webhook appena creato
    - `STRIPE_SECRET_KEY`: una chiave Stripe con restrizioni (`rk_…`), sola lettura su Checkout Sessions, PaymentIntents e Charges
 5. **Login via email**, Supabase → Authentication:
-   - URL Configuration: Site URL `https://leonardopezzetti.github.io/spinup/playbooks/account.html`; aggiungi lo stesso indirizzo e `http://localhost:4321/playbooks/account.html` ai Redirect URLs
+   - URL Configuration: Site URL `https://spinup.itsaconceptofmindset.workers.dev/playbooks/account`; aggiungi lo stesso indirizzo e `http://localhost:4321/playbooks/account.html` ai Redirect URLs
    - Providers → Email: lascia attiva la conferma dell'email
    - SMTP: collega un servizio di invio (per esempio Resend) con un tuo dominio. Senza, le email arrivano solo ai membri del progetto Supabase, e pochissime all'ora: basta per le prove, non per i clienti
    - Email Templates, "Magic Link" **e** "Confirm signup": aggiungi `Your code: {{ .Token }}` accanto al link

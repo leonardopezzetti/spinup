@@ -16,7 +16,7 @@ Wheel, guides, layouts (Classic, Bento), Supabase database with guide keys and b
 7. Nice to have: review of the AI-written guide texts, a wider check on phones.
 
 ## Hosting
-Moving to Cloudflare (Worker `spinup`, static files only): `wrangler.jsonc` builds and publishes `dist/` on each push to `main`; `worker.js` reads the database every four hours so the free Supabase project is not paused. GitHub Pages stays on until the new address works; its rules do not allow selling. Cloudflare drops `.html` from addresses.
+Main address: https://spinup.itsaconceptofmindset.workers.dev/ (Cloudflare Worker `spinup`, static files only): `wrangler.jsonc` builds and publishes `dist/` on each push to `main`; `worker.js` reads the database every four hours so the free Supabase project is not paused. GitHub Pages is still on as a copy: turn it off before sales open, its rules do not allow selling. Cloudflare drops `.html` from addresses.
 
 ## Do not
 - Push to `main` without the owner's yes: a push publishes the site.
