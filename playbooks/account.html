@@ -55,7 +55,7 @@ form input::placeholder{color:#6e6e73;font-weight:400}
 form input:focus{outline:0;box-shadow:inset 0 0 0 2px var(--c)}
 .err{min-height:22px;margin-bottom:8px;text-align:left;font-size:14px;color:#c4002b}
 .alt{display:inline-block;margin-top:18px;font-size:14px;font-weight:500;color:var(--mute)}
-#code{font-size:22px;font-weight:600;letter-spacing:.3em;text-align:center;font-variant-numeric:tabular-nums}
+#code{margin:4px 0 22px}
 .spin .ring{animation:sp 1.4s linear infinite}.spin .ring i{animation:sp 1.4s linear infinite reverse}@keyframes sp{to{transform:rotate(360deg)}}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.box,.ok .ring i path,.spin .ring,.spin .ring i{animation:none}}
@@ -75,10 +75,11 @@ form input:focus{outline:0;box-shadow:inset 0 0 0 2px var(--c)}
 <script src="../data.js"></script>
 <script src="account-config.js"></script>
 <script src="account.js"></script>
+<script src="one-time-code.js"></script>
 <script>
 (() => {
   const $ = s => document.querySelector(s), view = $("#view"), esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const ICON = { me: "M8 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0M4.5 20.5c.8-4 3.8-6 7.5-6s6.7 2 7.5 6", ok: "M5 12.5l4.5 4.5L19 7.5", mail: "M3.5 6h17v12h-17zM4 7l8 6 8-6" };
+  const ICON = { me: "M7 8a5 5 0 1 0 10 0a5 5 0 1 0-10 0M20 21a8 8 0 0 0-16 0", ok: "M5 12.5l4.5 4.5L19 7.5", mail: "m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" };
   const SAY = { offline: "No connection. Check it and try again.", nomail: "We cannot send codes to this address yet. Sign-in opens to everyone soon.", slow: "Too many attempts. Wait a few minutes and try again.", server: "Something went wrong on our side. Try again in a moment.", refused: "That did not work. Check what you typed and try again.", signin: "Your sign-in has expired. Sign in again." };
   const err = m => { $("#err").textContent = m || ""; }, say = e => err(SAY[e.code] || SAY.server);
   const draw = (icon, title, sub, html, cls = "") => { $("#box").className = "box " + cls; $("#ico").setAttribute("d", ICON[icon]); $("#ttl").textContent = title; $("#sub").textContent = sub; view.innerHTML = html; err(); };
@@ -99,9 +100,19 @@ form input:focus{outline:0;box-shadow:inset 0 0 0 2px var(--c)}
     submit(async () => { try { await ACCOUNT.password($("#mail").value.trim().toLowerCase(), $("#pw").value); } catch (e) { if (e.code === "refused" || e.code === "signin") return err("Wrong email or password."); throw e; } await home(); });
   }
   function askCode(m) {
-    draw("mail", "Check your email", "We sent a message to " + m + ". Enter the code, or open the link in it.", `<form><label>Code<input id="code" name="code" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9 ]{6,12}" maxlength="12" required></label><button class="cta"><span>Sign in</span></button></form><div class="row2"><button class="btn ghost" id="again">Use another email</button></div>`);
-    $("#code").focus(); $("#again").onclick = () => askEmail(m);
-    submit(async () => { try { await ACCOUNT.verify(m, $("#code").value.replace(/\D/g, "")); } catch (e) { if (e.code === "refused" || e.code === "signin") return err("This code is wrong or has expired."); throw e; } await home(); });
+    const N = 8;   // digits in the emailed code: Supabase, Authentication, Sign In / Providers, Email
+    draw("mail", "Check your email", "We sent a code to " + m + ". It can take a minute: look in spam too.", `<form><div id="code"></div><button class="cta"><span>Sign in</span></button></form><div class="row2"><button class="btn ghost" id="again">Use another email</button></div>`);
+    const b = view.querySelector(".cta"), box = OneTimeCode($("#code"), { length: N, onFull: async code => {
+      err(); b.disabled = true;
+      try { await ACCOUNT.verify(m, code); } catch (e) {
+        b.disabled = false;
+        if (e.code === "refused" || e.code === "signin") { err("This code is wrong or has expired."); return "no"; }
+        say(e); return "keep";
+      }
+      box.settle().then(home); return "ok";
+    } });
+    box.focus(); $("#again").onclick = () => askEmail(m);
+    view.querySelector("form").onsubmit = e => { e.preventDefault(); if (b.disabled) return; if (box.value.length < N) { err("Enter all " + N + " digits."); box.focus(); } else box.check(); };
   }
   async function home() {
     const m = ACCOUNT.me(); if (!m) return askEmail();

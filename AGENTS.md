@@ -8,7 +8,7 @@ Wheel, guides, layouts (Classic, Bento), Supabase database with guide keys and b
 
 ## Not done (in this order)
 1. Done on 2026-12-17: Stripe sandbox connected; a real sandbox purchase, webhook, saved purchase, opened guide and refund (guide closes again) all worked. `playbooks/checkout-links.js` now holds TEST links that return to localhost: do not commit it.
-2. Sign-in with a real emailed code was never tried.
+2. Done on 2026-12-17: custom SMTP (a dedicated Gmail) is connected in Supabase and emailed codes arrive. The email is `supabase/templates/code.html`, pasted by hand into Supabase, Authentication, Emails ("Magic link or OTP" and "Confirm sign up", subject "Your Spinup code"): after editing the file, paste it again in both. The 8 boxes on the sign-in page are `playbooks/one-time-code.js` (from Bencho, MIT, ported from React); if the code length changes in Supabase, change `N` in `account.html`.
 3. Supabase sign-in settings: site address, redirect addresses, email template, email sender (`supabase/SETUP.md` step 5).
 4. Only the owner can: sign in to Supabase and Stripe, finish Stripe activation, fill `SELLER` in `data.js`, buy a domain, connect an email sender, have `playbooks/legal.html` checked, decide when to open sales (live links from `tools/connect-stripe.mjs`). Sign-in is already open on the public site (`open: true`), but until an email sender is connected codes reach only the Supabase project members.
 5. Done on 2026-12-17: Lemon Squeezy (closing) replaced by Stripe or Gumroad in three guides.
