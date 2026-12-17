@@ -106,7 +106,7 @@ form input:focus{outline:0;box-shadow:inset 0 0 0 2px var(--c)}
   async function home() {
     const m = ACCOUNT.me(); if (!m) return askEmail();
     draw("me", "One moment", "Loading your guides.", "", "spin");
-    let r; try { r = await ACCOUNT.ask(); } catch (e) { if (!ACCOUNT.me()) return askEmail(m.email, SAY.signin); draw("me", "Your guides", m.email, '<button class="cta" id="re"><span>Try again</span></button>'); $("#re").onclick = home; return say(e); }
+    let r; try { r = await ACCOUNT.ask(); } catch (e) { if (!ACCOUNT.me()) return askEmail(m.email, SAY.signin); draw("me", "Your guides", m.email, '<button class="cta" id="re"><span>Try again</span></button><div class="row2"><button class="btn ghost" id="out">Sign out</button></div>'); $("#re").onclick = home; $("#out").onclick = async () => { await ACCOUNT.signOut(); askEmail(); }; return e.code === "signin" ? err("This way of signing in is not enabled for your account.") : say(e); }   // still signed in, so not expired: password used by a non-owner, or email code used by the owner
     if (!ACCOUNT.me()) return askEmail(m.email, SAY.signin);
     const all = r.products.includes("all"), list = (all ? B : r.products.map(find).filter(Boolean)).map(b => ({ b, ...progress(b) }));
     list.sort((x, y) => (y.n > 0) - (x.n > 0));   // the guides already started come first; the rest keep their order
