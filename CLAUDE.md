@@ -52,7 +52,7 @@ Append `?layout=bento` to the URL to render another layout; for a generated guid
 - Other monetisation ideas discussed, not started: sponsored slices / featured tools, a paid "30-day launch" community, an email gate on "Copy plan".
 
 ## Publish
-Main address (owner's choice, 2026-12-17): GitHub Pages. A copy runs on Cloudflare at https://spinup.itsaconceptofmindset.workers.dev/ (`wrangler.jsonc`), whose `worker.js` also keeps the database awake. GitHub Pages: https://leonardopezzetti.github.io/spinup/ (public repo `leonardopezzetti/spinup`, branch `main`, served from the repo root, so a push to `main` updates the site; root `index.html` opens the wheel). `dist/` is not used by Pages. `node tools/build-site.mjs` copies only what visitors need into `dist/` (11 files, about 1.7 MB) with an `index.html` that opens the wheel; upload that folder to any static host.
+Main address since 2026-12-17: https://spinup.itsaconceptofmindset.workers.dev/ (Cloudflare Worker `spinup`, built from `main` with `wrangler.jsonc`). Still online as a copy, on GitHub Pages: https://leonardopezzetti.github.io/spinup/ (public repo `leonardopezzetti/spinup`, branch `main`, served from the repo root, so a push to `main` updates the site; root `index.html` opens the wheel). `dist/` is not used by Pages. `node tools/build-site.mjs` copies only what visitors need into `dist/` (11 files, about 1.7 MB) with an `index.html` that opens the wheel; upload that folder to any static host.
 
 ## Preview
 `.claude/launch.json` has a `spinup` static server on port 4321. Open `/business-wheel.html`.

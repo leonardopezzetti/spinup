@@ -254,6 +254,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     ${price.launch ? `<div class="line"><span>Launch price ends in</span><span data-countdown style="font-weight:600;font-variant-numeric:tabular-nums"></span></div>` : ""}
     <div class="total"><span>Total today</span><b><s id="was"></s><span id="tot">$${price[plan]}</span></b></div>
     <button class="cta" id="go">${lock}<span>Continue to secure payment</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+    <p id="soon" hidden style="margin:12px 0 0;text-align:center;font-size:14px;color:#6e6e73">Purchases are not open yet. You cannot be charged.</p>
     <div class="trust"><span>One-time payment</span><span>No subscription</span><span>Card details never touch this site</span><a href="legal.html">Terms, refunds and privacy</a></div>
   </div></div>
   <div class="faq rise" style="--i:4">
@@ -264,6 +265,10 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
   </div>`;
 
   if (!b) { co.querySelector(".switch").style.gridTemplateColumns = "minmax(0,1fr)"; $(".thumb").style.width = "calc(100% - 10px)"; }
+
+  const C = typeof CHECKOUT !== "undefined" ? CHECKOUT : { mode: "off", price: {}, guides: {} };
+  // no link when it was made for another price: the buyer must never see one price here and another on Stripe
+  const ready = () => ACCOUNT.on && C.mode !== "off" && (C.mode !== "live" || sellerReady()) && C.price[plan] === price[plan] && /^https:/.test((plan === "bundle" ? C.bundle : C.guides[slug]) || "") ? (plan === "bundle" ? C.bundle : C.guides[slug]) : "";
 
   // number ticker for the total
   let shown = price[plan], raf;
@@ -282,7 +287,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     $("#lPlan").textContent = plan === "single" ? b[0] : "All " + all + " guides";
     $("#upg").hidden = !(plan === "single" && more > 0); $("#lSave").hidden = !(plan === "bundle" && save > 0);
     $("#was").textContent = price.launch && price.regular[plan] > price[plan] ? "$" + price.regular[plan] : "";
-    $("#go span").textContent = bought() ? "You own this. Open it" : "Continue to secure payment";
+    $("#go span").textContent = bought() ? "You own this. Open it" : ready() ? "Continue to secure payment" : b ? "Opening soon. Read step 1 free" : "Opening soon. Spin the wheel";
+    $("#soon").hidden = bought() || !!ready();
     $("#gets").innerHTML = gets[plan].map((g, j) => `<li style="--j:${j}">${esc(g)}</li>`).join("");
     if (!first) { tick(price[plan]); qs.set("plan", plan); history.replaceState(null, "", "?" + qs); }
   };
@@ -305,9 +311,6 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 
   /* ---------- step 2: payment sheet ---------- */
   const pay = $("#pay"), cc = $("#cc"), reduce = matchMedia("(prefers-reduced-motion:reduce)").matches;
-  const C = typeof CHECKOUT !== "undefined" ? CHECKOUT : { mode: "off", price: {}, guides: {} };
-  // no link when it was made for another price: the buyer must never see one price here and another on Stripe
-  const ready = () => ACCOUNT.on && C.mode !== "off" && (C.mode !== "live" || sellerReady()) && C.price[plan] === price[plan] && /^https:/.test((plan === "bundle" ? C.bundle : C.guides[slug]) || "") ? (plan === "bundle" ? C.bundle : C.guides[slug]) : "";
   // signed in: tell Stripe which account is buying, so the guide lands there even if another email is used to pay
   const link = () => { const u = ready(), m = ACCOUNT.me(); return u && m ? u + (u.includes("?") ? "&" : "?") + "client_reference_id=" + encodeURIComponent(m.id) : u; };
   const openPay = () => {
@@ -321,7 +324,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
   };
   const closePay = () => { pay.classList.remove("on"); pay.setAttribute("aria-hidden", "true"); document.body.style.overflow = ""; $(".steps3 span:nth-of-type(2)").classList.remove("on"); $("#go").focus(); };
   $("#acct").replaceWith(ACCOUNT.button());
-  $("#go").onclick = () => bought() ? location.href = plan === "single" ? guideHref(b[0], "./") : "account.html" : openPay(); $("#px").onclick = closePay;
+  $("#go").onclick = () => bought() ? location.href = plan === "single" ? guideHref(b[0], "./") : "account.html" : ready() ? openPay() : location.href = b ? guideHref(b[0], "./") : "../business-wheel.html"; $("#px").onclick = closePay;
   pay.addEventListener("pointerdown", e => { if (e.target === pay) closePay(); });
   addEventListener("keydown", e => { if (e.key === "Escape" && pay.classList.contains("on")) closePay(); });
   // Apple Pay only exists in Safari and on Apple devices: do not promise it elsewhere

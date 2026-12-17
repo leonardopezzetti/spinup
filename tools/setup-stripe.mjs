@@ -20,7 +20,7 @@ if (has("--off")) { write({ mode: "off", price: {}, bundle: "", guides: {} }); c
 
 const D = vm.runInNewContext(fs.readFileSync("data.js", "utf8") + ";({B,slugOf,pricing})", { localStorage: { getItem: () => null } });
 const price = D.pricing();
-const site = (arg("--site") || "https://leonardopezzetti.github.io/spinup").replace(/\/$/, ""), managed = !has("--no-managed");
+const site = (arg("--site") || "https://spinup.itsaconceptofmindset.workers.dev").replace(/\/$/, ""), managed = !has("--no-managed");
 
 const ask = q => new Promise(done => {   // hidden input
   if (!process.stdin.isTTY) { console.error("Run this in a terminal, or set STRIPE_SECRET_KEY."); process.exit(1); }

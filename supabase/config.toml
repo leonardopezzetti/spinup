@@ -1,7 +1,7 @@
 # Only what is declared here is pushed to the project: npx supabase config diff, then npx supabase config push --yes
 [auth]
-site_url = "https://leonardopezzetti.github.io/spinup/playbooks/account.html"
-additional_redirect_urls = ["https://leonardopezzetti.github.io/spinup/playbooks/account.html", "https://spinup.itsaconceptofmindset.workers.dev/playbooks/account", "http://localhost:4321/playbooks/account.html"]
+site_url = "https://spinup.itsaconceptofmindset.workers.dev/playbooks/account"
+additional_redirect_urls = ["https://spinup.itsaconceptofmindset.workers.dev/playbooks/account", "https://spinup.itsaconceptofmindset.workers.dev/playbooks/account.html", "http://localhost:4321/playbooks/account.html"]
 
 # First sign-in uses "confirmation", the next ones "magic_link": same text.
 [auth.email.template.magic_link]
