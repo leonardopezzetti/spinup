@@ -7,13 +7,16 @@ Goal of the owner: a finished site, ready to sell 64 guides ($9 each, $49 for al
 Wheel, guides, layouts (Classic, Bento), Supabase database with guide keys and both functions deployed, encrypted paid content, checkout page, accounts by emailed code, purchases recorded by Stripe webhook, refunds, terms and privacy page.
 
 ## Not done (in this order)
-1. Stripe sandbox: the owner runs `node tools/connect-stripe.mjs --site http://localhost:4321` in a terminal and pastes their own test key. It creates the webhook, stores the secrets in Supabase and writes the 65 payment links. Until then both functions answer 500 because their Stripe secrets are missing, and the checkout is closed.
-2. A real test purchase (`supabase/SETUP.md` step 7). So far Stripe was only simulated.
+1. Done on 2026-12-17: Stripe sandbox connected; a real sandbox purchase, webhook, saved purchase, opened guide and refund (guide closes again) all worked. `playbooks/checkout-links.js` now holds TEST links that return to localhost: do not commit it.
+2. Sign-in with a real emailed code was never tried.
 3. Supabase sign-in settings: site address, redirect addresses, email template, email sender (`supabase/SETUP.md` step 5).
 4. Only the owner can: sign in to Supabase and Stripe, finish Stripe activation, fill `SELLER` in `data.js`, buy a domain, connect an email sender, have `playbooks/legal.html` checked, decide when to open sales (`open: true` in `playbooks/account-config.js`, then live links from `tools/connect-stripe.mjs`).
 5. Three guides (Vibe-Coded Micro-SaaS, Chrome Extension Biz, Framer Template Store) still recommend Lemon Squeezy, which closed sign-ups and shuts down on 2027-03-31: replace it in `data.js` and `private/guide-content.js`.
 6. Referral links: 63 of 76 tools have a program, none joined yet (`private/referral-kit.md`, `affiliates/TRACKER.md`). Marketing plan: `private/marketing.md`. Both exist only on the owner's Mac.
 7. Nice to have: review of the AI-written guide texts, a wider check on phones.
+
+## Hosting
+Moving to Cloudflare (Worker `spinup`, static files only): `wrangler.jsonc` builds and publishes `dist/` on each push to `main`. GitHub Pages stays on until the new address works; its rules do not allow selling. Cloudflare drops `.html` from addresses.
 
 ## Do not
 - Push to `main` without the owner's yes: a push publishes the site.

@@ -32,6 +32,8 @@ const key = process.env.STRIPE_SECRET_KEY || await ask("Stripe secret key (hidde
 const mode = /^(sk|rk)_test_/.test(key) ? "test" : /^(sk|rk)_live_/.test(key) ? "live" : null;
 if (!mode) { console.error("That is not a Stripe secret key: it starts with sk_test_, rk_test_, sk_live_ or rk_live_."); process.exit(1); }
 
+if (mode === "live" && /localhost|127\.0\.0\.1/.test(site)) { console.error("Live key with a local address: nothing was changed. Use a test key."); process.exit(1); }
+
 const form = (o, p = "", out = new URLSearchParams()) => { for (const [k, v] of Object.entries(o)) { const n = p ? `${p}[${k}]` : k; v && typeof v === "object" ? form(v, n, out) : out.append(n, v); } return out; };
 async function stripe(method, path, body) {
   const q = body ? form(body) : null, once = randomUUID();   // the same key on every retry: a dropped connection cannot create a second copy

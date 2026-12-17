@@ -5,16 +5,26 @@
    Usage:  node tools/connect-stripe.mjs [--site http://localhost:4321]     (run in a terminal, after "npx supabase login" and "npx supabase link")
    Key: restricted (rk_…), with write on Webhook Endpoints, Products, Prices, Payment Links and read on Checkout Sessions, PaymentIntents, Charges.
    In the sandbox the standard test key (sk_test_…) is fine too. The key is hidden while typing and is never printed. */
-import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import vm from "node:vm"; import { spawnSync } from "node:child_process"; import readline from "node:readline";
+import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import vm from "node:vm"; import { spawnSync } from "node:child_process";
 
 const C = vm.runInNewContext(fs.readFileSync("playbooks/account-config.js", "utf8") + ";ACCOUNT_CONFIG", {}), ref = (C.url.match(/^https:\/\/([a-z0-9]+)\.supabase\.co/) || [])[1];
 if (!ref) { console.error("playbooks/account-config.js has no Supabase address."); process.exit(1); }
-const ask = q => new Promise(done => {
+const ask = q => new Promise(done => {   // hidden input: one dot per character, so a paste is visible
   if (!process.stdin.isTTY) { console.error("Run this in a terminal, or set STRIPE_SECRET_KEY."); process.exit(1); }
-  const r = readline.createInterface({ input: process.stdin, output: process.stdout, terminal: true }); r.question(q, v => { r.close(); process.stdout.write("\n"); done(v.trim()); }); r._writeToOutput = () => {};
+  process.stdout.write(q); let v = ""; process.stdin.setRawMode(true); process.stdin.resume(); process.stdin.setEncoding("utf8");
+  const on = t => { for (const c of t.replace(/\x1b\[[0-9;]*[~A-Za-z]/g, "")) {
+    if (c === "\x03") { process.stdin.setRawMode(false); process.stdout.write("\n"); process.exit(130); }
+    if (c === "\r" || c === "\n") { if (!v.trim()) continue; process.stdin.setRawMode(false); process.stdin.pause(); process.stdin.off("data", on); process.stdout.write("\n"); return done(v.trim()); }
+    if (c === "\x7f") { if (v) { v = v.slice(0, -1); process.stdout.write("\b \b"); } } else if (c >= " ") { v += c; process.stdout.write("•"); }
+  } };
+  process.stdin.on("data", on);
 });
-const key = process.env.STRIPE_SECRET_KEY || await ask("Stripe secret key (hidden): ");
-if (!/^(sk|rk)_(test|live)_\w+$/.test(key)) { console.error("That is not a Stripe secret key: it starts with sk_test_, rk_test_, sk_live_ or rk_live_."); process.exit(1); }
+const key = (process.env.STRIPE_SECRET_KEY || await ask("Paste the Stripe secret key, then press Enter: ")).replace(/^["']|["']$/g, "");
+if (!/^(sk|rk)_(test|live)_\w+$/.test(key)) {
+  console.error(/^pk_/.test(key) ? "This is the publishable key (pk_…). Copy the SECRET key instead: it starts with sk_test_." : /[•*.…]/.test(key) ? "This is the shortened key shown on the page. Click it on Stripe to reveal and copy the whole key." : /^whsec_/.test(key) ? "This is a webhook secret. Copy the secret API key: it starts with sk_test_." : `This is not a Stripe secret key (${key.length} characters received). It starts with sk_test_.`);
+  process.exit(1);
+}
+if (/_live_/.test(key) && /localhost|127\.0\.0\.1/.test(process.argv.join(" "))) { console.error("This is a LIVE key (real payments), but --site is your own computer. Nothing was changed. Use the sandbox key: it starts with sk_test_."); process.exit(1); }
 const API = process.env.STRIPE_API_BASE || "https://api.stripe.com", url = C.url.replace(/\/$/, "") + "/functions/v1/stripe-webhook";
 const stripe = async (method, p, body) => {
   const r = await fetch(API + "/v1/" + p, { method, headers: { Authorization: "Bearer " + key, "Stripe-Version": "2026-11-18.endive" }, ...(body ? { body: new URLSearchParams(body) } : {}) }), j = await r.json();
