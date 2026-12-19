@@ -3,12 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Spinup — spin the wheel, start a business</title>
-<meta name="description" content="Spin a 3D wheel of 60+ trending social-media businesses. Get a step-by-step launch guide and the tool stack for each.">
-<link rel="canonical" href="https://spinup.quest/business-wheel">
+<title>Spinup: 64 Online Business Ideas With Step-by-Step Guides</title>
+<meta name="description" content="Can't pick an online business? Spin the wheel or compare 64 ideas by startup cost and difficulty. Each comes with five steps and the tools to use.">
+<link rel="canonical" href="https://spinup.quest/">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Spinup"><meta property="og:title" content="Spin up your next business">
 <meta property="og:description" content="One spin. One random business. A step-by-step launch guide and the exact tools to build it.">
-<meta property="og:url" content="https://spinup.quest/business-wheel"><meta property="og:image" content="https://spinup.quest/icons/share.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="https://spinup.quest/"><meta property="og:image" content="https://spinup.quest/icons/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@SpinupX">
+<meta name="robots" content="max-image-preview:large,max-snippet:-1">
+<!--ld-->
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" href="icons/icon-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -131,6 +133,8 @@ h2{font-size:clamp(28px,3.8vw,46px);font-weight:600;letter-spacing:-.035em;line-
 /* grid */
 #all .panel{position:relative}
 .feat{position:absolute;right:clamp(24px,4.5vw,56px);top:clamp(24px,4.5vw,56px);display:inline-flex;align-items:center;gap:8px;padding:12px 18px 12px 14px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:14px;font-weight:600;box-shadow:0 6px 18px rgba(15,50,120,.08)}
+.browse{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:26px}.browse strong{font-weight:600;font-size:15px;margin-right:6px}.browse a{padding:9px 15px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:14px;font-weight:600}.browse a:hover{border-color:rgba(0,0,0,.25)}
+.qa details{border-top:1px solid var(--line)}.qa summary{padding:16px 0;font-size:17px;font-weight:600;letter-spacing:-.015em;cursor:pointer}.qa p{padding:0 0 18px;color:var(--mute);line-height:1.5;max-width:68ch}.qa a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}.qa{margin-top:20px}
 .feat:hover{border-color:rgba(0,0,0,.22);box-shadow:0 10px 24px rgba(15,50,120,.16)}
 @media(max-width:760px){.feat{position:static;margin-top:18px}}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:26px 0 18px}
@@ -284,6 +288,13 @@ a.hc-t:hover{background:rgba(0,0,0,.06)}
     <span class="count" id="count"></span>
   </div>
   <div class="grid" id="grid"></div>
+  <nav class="browse" aria-label="Idea collections"><strong>Compare ideas</strong><a href="https://spinup.quest/ideas">All ideas</a><a href="https://spinup.quest/ideas/beginner">Beginner</a><a href="https://spinup.quest/ideas/intermediate">Intermediate</a><a href="https://spinup.quest/ideas/advanced">Advanced</a><a href="https://spinup.quest/ideas/expert">Expert</a><a href="https://spinup.quest/ideas/low-cost">Under $50</a><a href="https://spinup.quest/ideas/ai">AI businesses</a></nav>
+</div></section>
+
+<section class="block" id="faq"><div class="panel">
+  <div class="kicker rv">Questions</div>
+  <h2 class="rv" style="--d:1">Before you spin.</h2>
+  <div class="qa rv" style="--d:2"><details><summary>What is Spinup?</summary><p>A wheel with 64 online businesses on it. Spin it, or browse the list, and you get the startup cost, the time to first revenue, five steps and the tools for that business.</p></details><details><summary>Is it free?</summary><p>The wheel, the five-step outline and the first step of every guide are free. The full guide costs $9 for one business or $49 for all 64, paid once.</p></details><details><summary>Which online business is best for a beginner?</summary><p>One that a single customer can pay for, such as clipping or subtitles, because you find out quickly whether people want it. <a href="https://spinup.quest/ideas/beginner">Compare the beginner ideas</a>.</p></details><details><summary>Can I start with no money?</summary><p>Several ideas can start at $0 if you use free plans and your own time. <a href="https://spinup.quest/ideas/low-cost">See the ones under $50</a>.</p></details><details><summary>Are the income figures guaranteed?</summary><p>No. Cost, timing and income are rough estimates to help you compare. Many people who start an online business earn nothing from it.</p></details></div>
 </div></section>
 
 <footer>
@@ -612,12 +623,12 @@ back.addEventListener("pointerdown",e=>{if(e.target===back)closeGuide()});
  $("#mq1").innerHTML=row(ks.slice(0,h));$("#mq2").innerHTML=row(ks.slice(h))}
 const grid=$("#grid");
 grid.innerHTML=B.map((b,i)=>[b,i]).sort((x,y)=>x[0][2]-y[0][2]||x[0][0].localeCompare(y[0][0])).map(([b,i],n)=>{const l=LV[b[2]];
-  return `<article class="card" data-i="${i}" tabindex="0" style="--c:${l[1]};--n:${n}"><div class="card-top"><span class="lv" style="--c:${l[1]}">${l[0]}</span><span class="cat">${b[1]}</span></div><h3><span class="nm" data-hc="b:${i}">${esc(b[0])}</span></h3><p>${esc(b[6])}</p><div class="card-ft"><span>${b[3]} · ${b[4]}</span><span class="avs">${b[8].slice(0,4).map((k,j)=>logo(k,j)).join("")}</span></div></article>`}).join("")+'<div class="empty" hidden>Nothing matches. Try another search.</div>';
+  return `<article class="card" data-i="${i}" tabindex="0" style="--c:${l[1]};--n:${n}"><div class="card-top"><span class="lv" style="--c:${l[1]}">${l[0]}</span><span class="cat">${b[1]}</span></div><h3><a class="nm" data-hc="b:${i}" href="https://spinup.quest/ideas/${slugOf(b[0])}" tabindex="-1">${esc(b[0])}</a></h3><p>${esc(b[6])}</p><div class="card-ft"><span>${b[3]} · ${b[4]}</span><span class="avs">${b[8].slice(0,4).map((k,j)=>logo(k,j)).join("")}</span></div></article>`}).join("")+'<div class="empty" hidden>Nothing matches. Try another search.</div>';
 function filterGrid(){const q=$("#q").value.trim().toLowerCase();let n=0;$$(".card",grid).forEach(c=>{const b=B[+c.dataset.i],ok=(gridLevel<0||b[2]===gridLevel)&&(!q||(b[0]+" "+b[1]+" "+b[6]+" "+b[8].map(k=>T[k][0]).join(" ")).toLowerCase().includes(q));
   if(ok){c.style.setProperty("--n",n++);if(c.classList.contains("hide")){c.classList.remove("hide");c.style.animation="none";c.offsetWidth;c.style.animation=""}}else c.classList.add("hide")});
   $("#count").textContent=`${n} of ${N}`;$(".empty",grid).hidden=n>0}
 $("#q").addEventListener("input",filterGrid);filterGrid();
-grid.addEventListener("click",e=>{if(e.target.closest("a"))return;const c=e.target.closest(".card");if(c){SFX.tap();openGuide(+c.dataset.i)}});
+grid.addEventListener("click",e=>{if(e.target.closest("a")){if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault()}const c=e.target.closest(".card");if(c){SFX.tap();openGuide(+c.dataset.i)}});
 grid.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.classList.contains("card"))openGuide(+e.target.dataset.i)});
 grid.addEventListener("pointermove",e=>{const c=e.target.closest(".card");if(!c||e.pointerType==="touch")return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;c.style.setProperty("--mx",x*100+"%");c.style.setProperty("--my",y*100+"%");if(!RM){c.style.setProperty("--rx",(.5-y)*7+"deg");c.style.setProperty("--ry",(x-.5)*7+"deg")}});
 grid.addEventListener("pointerout",e=>{const c=e.target.closest(".card");if(c&&!c.contains(e.relatedTarget)){c.style.setProperty("--rx","0deg");c.style.setProperty("--ry","0deg")}});

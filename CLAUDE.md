@@ -4,6 +4,7 @@ A landing page with a 3D spinning wheel that picks a random social-media busines
 
 ## Files
 - `business-wheel.html` — the landing page (HTML + CSS + JS). Three.js r128 and Inter load from CDN.
+- `tools/build-seo.mjs` — writes the search pages (`/ideas/...`), sitemap, robots and 404 into `dist/`; see AGENTS.md, Search pages.
 - `data.js` — data shared by the wheel and the guide pages: `MY_REFERRAL_LINKS`, `T`, `PLAYBOOKS`, `LV`, `B`, `VIDEOS`, plus `slugOf`, `guideHref`, `videoQuery`, `ytSearch`.
 - `playbooks/ai-content-for-brands.html` — sample paid playbook; copy it to make a new one (instructions in the comment at the top).
 - `playbooks/guide.html` — generated detailed guide for every business without a hand-written playbook: `guide.html?b=<slug>` (add `&layout=…`). Renders `B` (steps, tools) + `VIDEOS` + `GUIDE`.
