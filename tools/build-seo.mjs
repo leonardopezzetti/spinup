@@ -1,12 +1,14 @@
 /* Spinup: the pages search engines read. Called by build-site.mjs, writes only into dist/.
    - /ideas/<slug>   one page per business, from data.js + the FREE part in playbooks/guide-content.js (never from private/)
    - /ideas          index of all ideas, plus the collections in HUBS
+   - /random-business-idea-generator   a working generator with filters (the wheel itself, on the home page, targets "random business generator wheel")
+   - llms.txt        a plain summary for AI assistants
    - sitemap.xml, robots.txt, 404.html, and a plain list of ideas inside the wheel page for crawlers that do not run scripts
    Change UPDATED only when the content really changes: it is the date shown to readers and search engines. */
 import fs from "node:fs";
 import vm from "node:vm";
 
-const SITE = "https://spinup.quest", PUBLISHED = "2026-12-19", UPDATED = "2026-12-19";
+const SITE = "https://spinup.quest", PUBLISHED = "2026-12-19", UPDATED = "2026-12-20";
 const load = (f, names) => vm.runInNewContext(fs.readFileSync(f, "utf8") + `;({${names}})`, {});
 const { B, LV, T, PRICE, MY_REFERRAL_LINKS, slugOf, guideHref } = load("data.js", "B,LV,T,PRICE,MY_REFERRAL_LINKS,slugOf,guideHref");
 const { GUIDE } = load("playbooks/guide-content.js", "GUIDE");
@@ -23,6 +25,21 @@ const ORG = { "@type": "Organization", "@id": SITE + "/#org", name: "Spinup", ur
 const crumbs = items => ({ "@type": "BreadcrumbList", itemListElement: items.map(([name, path], i) => ({ "@type": "ListItem", position: i + 1, name, item: SITE + path })) });
 const itemList = a => ({ "@type": "ItemList", numberOfItems: a.length, itemListElement: a.map((b, i) => ({ "@type": "ListItem", position: i + 1, name: b[0], url: SITE + url(b) })) });
 const ld = graph => `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c")}</script>`;
+
+const GEN = "/random-business-idea-generator";
+
+/* ---------- facts worth quoting, always counted from data.js ---------- */
+const weeks = s => { const m = s.match(/(\d+)–(\d+) (week|month)/); return m[2] * (m[3] === "month" ? 4.345 : 1); };   // slow end of "2–6 weeks"
+const isService = b => b[1] === "Service" || /Agency/.test(b[1]);
+const FAST = [...B].sort((x, y) => weeks(x[4]) - weeks(y[4])), fast10 = FAST.filter(b => weeks(b[4]) <= weeks(FAST[9][4]));
+const FACTS = [
+  `${B.filter(b => b[3].startsWith("$0")).length} of the ${B.length} ideas can start at $0, using free plans and your own time.`,
+  `${B.filter(b => money(b[3]) <= 50).length} of the ${B.length} cost $50 or less to start, even at the high end of the estimate.`,
+  `${B.filter(b => weeks(b[4]) <= 4).length} of the ${B.length} can bring in first revenue within about four weeks.`,
+  `${fast10.filter(isService).length} of the ${fast10.length} fastest ideas are services sold to clients, not products or channels.`
+];
+const METHOD = "Startup cost covers the tools needed in the first weeks, not your time or paid ads. Time to first revenue assumes steady part-time work. All figures are Spinup's own estimates for comparing ideas, not survey results or promises.";
+const factBox = `<section id="facts"><h2>What the ${B.length} ideas have in common</h2><ul class="do">${FACTS.map(f => `<li>${f}</li>`).join("")}</ul><p style="margin-top:14px;color:var(--mute);font-size:14px">${METHOD}</p></section>`;
 
 /* ---------- collections: each needs its own reason to exist and its own text ---------- */
 const by = l => B.filter(b => b[2] === l);
@@ -47,6 +64,7 @@ const CSS = `.nav2{display:flex;gap:8px;margin-left:auto}.crumbs{max-width:1120p
 .one{max-width:1120px;margin:0 auto;padding:32px 24px 72px}.pills{display:flex;flex-wrap:wrap;gap:8px}.pills a{padding:9px 15px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:14px;font-weight:600;text-decoration:none}.pills a:hover{border-color:rgba(0,0,0,.25)}.pills a[aria-current]{background:#111;color:#fff}
 .tbl-x{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:20px}.tbl-x table{width:100%;border-collapse:collapse;font-size:15px}.tbl-x th,.tbl-x td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);white-space:nowrap}.tbl-x td:last-child{white-space:normal}.tbl-x tr:last-child td{border:0}.tbl-x th{font-size:13px;color:var(--mute);font-weight:600}
 .foot{max-width:1120px;margin:0 auto;padding:24px 24px 48px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}.foot nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin-bottom:12px}.hubtxt p{font-size:17px}
+.gen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:12px;align-items:end;background:#fff;border:1px solid var(--line);border-radius:24px;padding:18px}.gen label{display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--mute)}.gen select{font:inherit;font-size:16px;font-weight:500;color:var(--ink);height:48px;padding:0 12px;border:1px solid var(--line);border-radius:14px;background:var(--bg);width:100%}.gen .btn{height:48px;justify-content:center}@media(max-width:760px){.gen{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:480px){.top .btn{padding:9px 13px}.cover{padding:0 12px}.crumbs{padding:0 20px}.one{padding:28px 16px 56px}.tbl-x th,.tbl-x td{padding:11px 10px;font-size:14px}.cmp td:first-child{white-space:normal}.cmp th:nth-child(4),.cmp td:nth-child(4){display:none}}`;
 
 function page({ path, title, desc, graph, body, color = "#0a84ff", type = "website", robots }) {
@@ -71,7 +89,7 @@ ${graph ? ld(graph) : ""}
 <body style="--c:${color}">
 <header class="top"><a class="back" href="/"><i></i>Spinup</a><nav class="nav2" aria-label="Main"><a class="btn ghost" href="/ideas">All ideas</a><a class="btn" href="/">Spin the wheel</a></nav></header>
 ${body}
-<footer class="foot"><nav aria-label="Idea collections"><a href="/ideas">All ${B.length} ideas</a>${HUBS.map(h => `<a href="/ideas/${h.slug}">${h.label}</a>`).join("")}<a href="/playbooks/legal">Terms and privacy</a><a href="/playbooks/partners">Advertise</a></nav>
+<footer class="foot"><nav aria-label="Idea collections"><a href="/ideas">All ${B.length} ideas</a>${HUBS.map(h => `<a href="/ideas/${h.slug}">${h.label}</a>`).join("")}<a href="${GEN}">Random idea generator</a><a href="/playbooks/legal">Terms and privacy</a><a href="/playbooks/partners">Advertise</a></nav>
 <p>Cost, timing and income figures are rough estimates for orientation, not guarantees. Links marked Affiliate can earn Spinup a commission at no extra cost to you.</p></footer>
 </body>
 </html>
@@ -100,7 +118,7 @@ function ideaPage(b) {
 <div class="wrap">
 <aside class="side"><h6>On this page</h6><ol class="toc"><li><a href="#fit">Is it for you?</a></li><li><a href="#steps">The 5 steps</a></li><li><a href="#plan">30-day plan</a></li><li><a href="#step-1">Step 1 in detail</a></li><li><a href="#cost">Cost and tools</a></li><li><a href="#similar">Similar ideas</a></li></ol></aside>
 <main>
-<section id="fit"><h2>Is ${esc(name)} right for you?</h2><p class="lead">${esc(G.intro)}</p></section>
+<section id="fit"><h2>Is ${esc(name)} right for you?</h2><p class="lead">${esc(G.intro)}</p><p style="margin-top:14px"><strong>In short:</strong> ${esc(name)} costs about ${cost} to start and takes roughly ${first} to bring in first revenue. The first step: ${esc(steps[0])}</p></section>
 <section id="steps"><h2>How to start in ${steps.length} steps</h2><ol class="steps">${steps.map((s, i) => `<li><span class="num">${i + 1}</span><div>${esc(s)}</div></li>`).join("")}</ol></section>
 <section id="plan"><h2>Your first 30 days</h2><div class="weeks">${G.week.map(w => `<div class="week"><p>${esc(w)}</p></div>`).join("")}</div></section>
 <section id="step-1"><div class="kicker">Step 1 in detail</div><h2>${esc(short(steps[0]))}</h2><p>${esc(g.why)}</p>
@@ -125,16 +143,69 @@ function hubPage(h) {
   const desc = h ? `${n} ideas compared by startup cost and time to first revenue. ${{ "low-cost": "Sorted from the cheapest, with steps and tools for each.", ai: "Video, voice, agents and software, with steps and tools for each." }[h.slug] || "Each one has five steps, a 30-day plan and the tools to use."}` : `Compare ${n} online business ideas by startup cost, difficulty and time to first revenue. Each has five steps, a 30-day plan and the tools to use.`;
   const table = h ? `<section><h2>Compare cost and time</h2><div class="tbl-x cmp"><table><thead><tr><th>Idea</th><th>Startup cost</th><th>First revenue</th><th>Type</th></tr></thead><tbody>${items.map(b => `<tr><td><a href="${url(b)}">${esc(b[0])}</a></td><td>${b[3]}</td><td>${b[4]}</td><td>${esc(b[1])}</td></tr>`).join("")}</tbody></table></div></section>` : "";
   const groups = h ? `<section><h2>What each one involves</h2><div class="ideas">${items.map(tile).join("")}</div></section>` : HUBS.slice(0, 4).map(x => `<section><h2>${x.label}</h2><p style="margin-bottom:16px"><a href="/ideas/${x.slug}">Compare the ${x.items.length} ${x.label.toLowerCase()} ideas</a></p><div class="ideas">${x.items.map(tile).join("")}</div></section>`).join("");
-  const body = `${trail(way)}<main class="one"><section class="hubtxt"><h1 style="font-size:clamp(34px,6vw,60px);font-weight:600;letter-spacing:-.04em;line-height:1.05;margin-bottom:16px">${h1}</h1>${text.map(p => `<p>${p}</p>`).join("")}<div style="margin-top:22px">${pills(h && h.slug)}</div></section>${table}${groups}</main>`;
+  const body = `${trail(way)}<main class="one"><section class="hubtxt"><h1 style="font-size:clamp(34px,6vw,60px);font-weight:600;letter-spacing:-.04em;line-height:1.05;margin-bottom:16px">${h1}</h1>${text.map(p => `<p>${p}</p>`).join("")}<div style="margin-top:22px">${pills(h && h.slug)}</div>${h ? "" : `<p style="margin-top:18px"><a href="${GEN}">Get a random business idea</a> by level, budget and speed.</p>`}</section>${h ? "" : factBox}${table}${groups}</main>`;
   return page({ path, title, desc, body, color: h ? h.c : "#0a84ff", graph: [ORG, crumbs(way), { "@type": "CollectionPage", name: h1, description: desc, url: SITE + path, inLanguage: "en", publisher: { "@id": SITE + "/#org" }, mainEntity: itemList(items) }] });
 }
+
+function generatorPage() {
+  const title = "Random Business Idea Generator: Free, No Sign-Up", desc = `Get a random business idea in one click. Filter ${B.length} online businesses by level, budget and speed, then open the steps, costs and tools for each.`;
+  const way = [["Spinup", "/"], ["Random business idea generator", GEN]];
+  const data = JSON.stringify(B.map(b => [b[0], b[6], b[2], b[3], b[4], slugOf(b[0]), money(b[3]), Math.round(weeks(b[4]) * 10) / 10])).replace(/</g, "\\u003c");
+  const start = ["Etsy Printables", "Clipping for Creators", "AI Automation Agency"].map(n => B.find(b => b[0] === n));
+  const qa = [
+    ["How does the random business generator work?", `It picks at random from ${B.length} online businesses that match your filters, and does not repeat one until you have seen them all. Nothing is written by AI on the spot: every idea has a page with its steps, costs and tools.`],
+    ["Does it generate business names?", "No. It gives you a business to start, not a name for one. Choose the business first: the name is easier once you know who it is for."],
+    ["Is there a wheel version?", `Yes. <a href="/">Spin the random business generator wheel</a> to land on one of the same ${B.length} ideas.`],
+    ["What should I do with an idea I get?", "Give it one hour before you judge it: open its page and do the first step. If the first step bores you, generate another one. If it does not, stay with it for 30 days."]
+  ];
+  const body = `${trail(way)}<main class="one">
+<section class="hubtxt"><h1 style="font-size:clamp(34px,6vw,60px);font-weight:600;letter-spacing:-.04em;line-height:1.05;margin-bottom:16px">Random business idea generator</h1><p>Press the button to get a real online business you could start, with its cost, time to first revenue and five steps. Free, no sign-up.</p></section>
+<section aria-label="Generator"><form class="gen" id="gen"><label>Level<select id="gl"><option value="">Any level</option>${LV.map((l, i) => `<option value="${i}">${l[0]}</option>`).join("")}</select></label><label>Budget<select id="gb"><option value="">Any budget</option><option value="50">Up to $50</option><option value="100">Up to $100</option><option value="500">Up to $500</option></select></label><label>First revenue<select id="gw"><option value="">Any time</option><option value="4">Within 4 weeks</option><option value="13">Within 3 months</option></select></label><button class="btn big" type="submit">Generate ideas</button></form>
+<div class="ideas" id="out" aria-live="polite" style="margin-top:16px">${start.map(tile).join("")}</div><p id="gn" style="margin-top:12px;font-size:14px;color:var(--mute)">Three examples. Press the button for new ones.</p></section>
+<section><h2>Prefer to leave it to a wheel?</h2><p>The Spinup wheel holds the same ${B.length} businesses. Pull the lever and it lands on one.</p><p style="margin-top:16px"><a class="btn" href="/">Spin the wheel</a></p></section>
+${factBox}
+<section><h2>Questions</h2>${qa.map(([q, a]) => `<h3>${q}</h3><p>${a}</p>`).join("")}</section>
+<section><h2>Browse instead</h2>${pills("none")}</section></main>
+<script>(()=>{const D=${data},L=${JSON.stringify(LV.map(l => l[0]))},$=i=>document.getElementById(i),e=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");let bag=[],key="";
+$("gen").addEventListener("submit",ev=>{ev.preventDefault();const l=$("gl").value,b=$("gb").value,w=$("gw").value,k=[l,b,w].join(),P=D.filter(d=>(l===""||d[2]==l)&&(!b||d[6]<=+b)&&(!w||d[7]<=+w));
+if(!P.length){$("out").innerHTML="";$("gn").textContent="No idea matches all three filters. Try a bigger budget or more time.";return}
+if(k!==key){bag=[];key=k}const got=[];while(got.length<Math.min(3,P.length)){if(!bag.length){bag=P.filter(d=>!got.includes(d));for(let i=bag.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[bag[i],bag[j]]=[bag[j],bag[i]]}}got.push(bag.pop())}
+$("out").innerHTML=got.map(d=>'<a class="idea" href="/ideas/'+d[5]+'"><b>'+e(d[0])+'</b><span>'+e(d[1])+'</span><small>'+L[d[2]]+' · '+d[3]+' · '+d[4]+'</small></a>').join("");$("gn").textContent=P.length+(P.length===1?" idea matches":" ideas match")+" your filters."})})()</script>`;
+  return page({ path: GEN, title, desc, body, graph: [ORG, crumbs(way), { "@type": "WebApplication", name: "Random business idea generator", url: SITE + GEN, description: desc, applicationCategory: "BusinessApplication", operatingSystem: "Any", browserRequirements: "Requires JavaScript", inLanguage: "en", offers: { "@type": "Offer", price: "0", priceCurrency: "USD" }, publisher: { "@id": SITE + "/#org" } }] });
+}
+
+const llms = () => `# Spinup
+
+> Spinup (${SITE}/) is a random business generator wheel: spin it and it picks one of ${B.length} online businesses, with the startup cost, time to first revenue, five steps and the tools. Spinning, the outlines and the first step of every guide are free. Full guides cost $${PRICE.single} each or $${PRICE.bundle} for all ${B.length}, paid once.
+
+## Key facts
+
+${FACTS.map(f => "- " + f).join("\n")}
+
+${METHOD}
+
+## Tools
+
+- [Random business generator wheel](${SITE}/): spin to get one of ${B.length} businesses
+- [Random business idea generator](${SITE + GEN}): filter by level, budget and time to first revenue
+
+## Collections
+
+- [All ${B.length} ideas](${SITE}/ideas)
+${HUBS.map(h => `- [${h.h1}](${SITE}/ideas/${h.slug}): ${h.items.length} ideas compared`).join("\n")}
+
+## Ideas
+
+${B.map(b => `- [${b[0]}](${SITE + url(b)}): ${b[6]} Level: ${LV[b[2]][0]}. Startup cost: ${b[3]}. First revenue: ${b[4]}.`).join("\n")}
+`;
 
 export function buildSeo(out) {
   const missing = B.filter(b => !GUIDE[b[0]]?.steps?.[0]?.tasks); if (missing.length) throw new Error("no free guide text for " + missing.map(b => b[0]));
   const slugs = B.map(b => slugOf(b[0])).concat(HUBS.map(h => h.slug)); if (new Set(slugs).size !== slugs.length) throw new Error("two ideas share an address");
   fs.rmSync(out + "/ideas", { recursive: true, force: true }); fs.mkdirSync(out + "/ideas", { recursive: true });
-  const files = [], paths = ["/"], put = (f, s) => { fs.writeFileSync(out + "/" + f, s); files.push(f); };
-  put("ideas.css", CSS);
+  const files = [], paths = ["/", GEN], put = (f, s) => { fs.writeFileSync(out + "/" + f, s); files.push(f); };
+  put("ideas.css", CSS); put(GEN.slice(1) + ".html", generatorPage()); put("llms.txt", llms());
+  put("8641e2e5a0f9e6681e5298ccb27c4f49.txt", "8641e2e5a0f9e6681e5298ccb27c4f49");   // IndexNow: a public file that proves the site is ours when telling Bing about changed pages
   put("ideas.html", hubPage()); paths.push("/ideas");
   for (const h of HUBS) { put(`ideas/${h.slug}.html`, hubPage(h)); paths.push("/ideas/" + h.slug); }
   for (const b of B) { put(`ideas/${slugOf(b[0])}.html`, ideaPage(b)); paths.push(url(b)); }
@@ -147,6 +218,6 @@ export function buildSeo(out) {
   const cards = HUBS.slice(0, 4).flatMap(h => h.items).map(b => `<article class="card"><h3><a href="${url(b)}">${esc(b[0])}</a></h3><p>${esc(b[6])}</p></article>`).join("");
   const home = fs.readFileSync("business-wheel.html", "utf8"), slot = '<div class="grid" id="grid"></div>';
   if (home.split(slot).length !== 2 || home.split("<!--ld-->").length !== 2) throw new Error("business-wheel.html: card grid or <!--ld--> marker not found");
-  put("index.html", home.replace(slot, () => `<div class="grid" id="grid">${cards}</div>`).replace("<!--ld-->", () => ld([ORG, { "@type": "WebSite", "@id": SITE + "/#site", name: "Spinup", url: SITE + "/", inLanguage: "en", publisher: { "@id": SITE + "/#org" } }])));
+  put("index.html", home.replace(slot, () => `<div class="grid" id="grid">${cards}</div>`).replace("<!--ld-->", () => ld([ORG, { "@type": "WebApplication", name: "Spinup random business generator wheel", url: SITE + "/", description: `A wheel that picks one of ${B.length} online businesses at random and shows its cost, steps and tools.`, applicationCategory: "BusinessApplication", operatingSystem: "Any", browserRequirements: "Requires JavaScript", inLanguage: "en", offers: { "@type": "Offer", price: "0", priceCurrency: "USD" }, publisher: { "@id": SITE + "/#org" } }, { "@type": "WebSite", "@id": SITE + "/#site", name: "Spinup", url: SITE + "/", inLanguage: "en", publisher: { "@id": SITE + "/#org" } }])));
   return files;
 }
